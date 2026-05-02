@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>inBENTAry - Reports & Analytics</title>
+<title>inBENTAry — Reports & Analytics</title>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -375,6 +375,19 @@
       </div>
     </div>
 
+    <!-- Profit Analysis -->
+    <div class="chart-card wide">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Profit Analysis</div>
+          <div class="chart-subtitle">Top 10 most profitable products</div>
+        </div>
+      </div>
+      <div class="chart-area" style="height:320px;">
+        <canvas id="profitCanvas" style="width:100%;height:100%;display:block;"></canvas>
+      </div>
+    </div>
+
     <div class="chart-card" style="grid-column: 1 / -1; max-width: 560px; margin: 0 auto; width:100%;">
       <div class="chart-header">
         <div>
@@ -672,7 +685,7 @@ topBarCanvas.addEventListener('mousemove', e => {
 });
 topBarCanvas.addEventListener('mouseleave', hideTip);
 
-/* stock levels */
+/* ── 3. Stock Levels Bar ── */
 let stockHit = [];
 
 function drawStock() {
@@ -749,7 +762,7 @@ stockCanvas.addEventListener('mousemove', e => {
 });
 stockCanvas.addEventListener('mouseleave', hideTip);
 
-/* pie chart */
+/* ── 4. Pie Chart ── */
 let pieHit = [];
 
 function drawPie() {
@@ -812,7 +825,102 @@ function drawPie() {
   });
 }
 
-const pieCanvas = document.getElementById('pieCanvas');
+const profitItems = [
+  { name: 'Softdrinks',      revenue: 9940, cost: 5680 },
+  { name: 'Instant Noodles', revenue: 8850, cost: 5310 },
+  { name: 'Canned Goods',    revenue: 7280, cost: 4550 },
+  { name: 'Rice (1kg)',      revenue: 6800, cost: 5100 },
+  { name: 'Cooking Oil',     revenue: 5475, cost: 3650 },
+  { name: 'Biscuits',        revenue: 5040, cost: 3360 },
+  { name: 'Shampoo Sachets', revenue: 4880, cost: 2928 },
+  { name: 'Laundry Powder',  revenue: 3960, cost: 2772 },
+  { name: 'Vinegar/Soy Sauce', revenue: 3200, cost: 1920 },
+  { name: 'Matches/Lighters', revenue: 2750, cost: 1540 },
+].map(p => ({ ...p, profit: p.revenue - p.cost }))
+ .sort((a, b) => b.profit - a.profit);
+
+/* ── Profit Analysis (horizontal bar) ── */
+let profitHit = [];
+
+function drawProfit() {
+  const canvas = document.getElementById('profitCanvas');
+  const { ctx, w, h } = setupCanvas(canvas);
+  profitHit = [];
+
+  const pad = { top: 10, right: 60, bottom: 28, left: 120 };
+  const cw = w - pad.left - pad.right;
+  const ch = h - pad.top  - pad.bottom;
+
+  const maxProfit = Math.max(...profitItems.map(p => p.profit));
+  const n = profitItems.length;
+  const rowH = ch / n;
+  const barH = Math.min(rowH * 0.52, 28);
+
+  // X axis ticks
+  const tickCount = 5;
+  for (let t = 0; t <= tickCount; t++) {
+    const x = pad.left + (cw / tickCount) * t;
+    const val = Math.round((maxProfit / tickCount) * t);
+    ctx.strokeStyle = 'rgba(107,33,168,0.07)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + ch); ctx.stroke();
+    ctx.fillStyle = 'rgba(107,33,168,0.45)';
+    ctx.font = '500 9px Manrope, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('₱' + val.toLocaleString(), x, pad.top + ch + 18);
+  }
+
+  profitItems.forEach((p, i) => {
+    const bw  = (p.profit / maxProfit) * cw;
+    const x   = pad.left;
+    const y   = pad.top + rowH * i + (rowH - barH) / 2;
+
+    // Bar gradient: purple → lighter purple
+    const grad = ctx.createLinearGradient(x, 0, x + bw, 0);
+    grad.addColorStop(0, COLORS.purple);
+    grad.addColorStop(1, COLORS.purpleLight);
+
+    const r = 5;
+    ctx.beginPath();
+    ctx.moveTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.lineTo(x + bw - r, y);
+    ctx.quadraticCurveTo(x + bw, y, x + bw, y + r);
+    ctx.lineTo(x + bw, y + barH - r);
+    ctx.quadraticCurveTo(x + bw, y + barH, x + bw - r, y + barH);
+    ctx.lineTo(x + r, y + barH);
+    ctx.quadraticCurveTo(x, y + barH, x, y + barH - r);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Product label (left)
+    ctx.fillStyle = 'rgba(107,33,168,0.7)';
+    ctx.font = '500 10px Manrope, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(p.name, pad.left - 8, y + barH / 2 + 4);
+
+    // Value label (right of bar)
+    ctx.fillStyle = COLORS.purple;
+    ctx.font = '700 10px Manrope, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('₱' + p.profit.toLocaleString(), x + bw + 7, y + barH / 2 + 4);
+
+    profitHit.push({ x, y, bw, barH, name: p.name, profit: p.profit, revenue: p.revenue, cost: p.cost });
+  });
+}
+
+const profitCanvas = document.getElementById('profitCanvas');
+profitCanvas.addEventListener('mousemove', e => {
+  const rect = profitCanvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const hit = profitHit.find(b => mx >= b.x && mx <= b.x + b.bw && my >= b.y && my <= b.y + b.barH);
+  if (hit) showTip(e, `<b>${hit.name}</b><br>Profit: ₱${hit.profit.toLocaleString()}<br>Revenue: ₱${hit.revenue.toLocaleString()} · Cost: ₱${hit.cost.toLocaleString()}`);
+  else hideTip();
+});
+profitCanvas.addEventListener('mouseleave', hideTip);
+
+
 pieCanvas.addEventListener('mousemove', function(e) {
   const rect = pieCanvas.getBoundingClientRect();
   const dx = e.clientX - rect.left - rect.width/2;
@@ -835,7 +943,7 @@ pieCanvas.addEventListener('mousemove', function(e) {
 });
 pieCanvas.addEventListener('mouseleave', hideTip);
 
-/* kpi */
+/* ── KPI ── */
 function updateKPIs(data) {
   const total = data.reduce((s,d) => s+d.rev, 0);
   const prev  = data.slice(0, Math.floor(data.length/2)).reduce((s,d) => s+d.rev, 0);
@@ -853,7 +961,7 @@ function updateKPIs(data) {
   document.getElementById('kpiLow').textContent = lowCount;
 }
 
-/* range tabs */
+/* ── Range tabs ── */
 document.querySelectorAll('.range-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.range-tab').forEach(b => b.classList.remove('active'));
@@ -866,12 +974,13 @@ document.querySelectorAll('.range-tab').forEach(btn => {
   });
 });
 
-/* init */
+/* ── Init ── */
 function init() {
   currentLineData = salesData30;
   drawLine(currentLineData);
   drawTopBar();
   drawStock();
+  drawProfit();
   drawPie();
   updateKPIs(currentLineData);
 }
@@ -883,6 +992,7 @@ window.addEventListener('resize', () => {
   drawLine(currentLineData);
   drawTopBar();
   drawStock();
+  drawProfit();
   drawPie();
 });
 </script>
