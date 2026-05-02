@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>inBENTAry - Log Transactions</title>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple-deep: #2d1050;
+    --purple-accent: #6b21a8;
+    --purple-light: #bf7eff;
+    --border: rgba(255,255,255,0.12);
+    --muted: rgba(255,255,255,0.45);
+    --nav-w: 220px;
+    --bg: #f5f3fb;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --text-sub: #6b6b8a;
+    --table-border: rgba(107,33,168,0.1);
+  }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  .sidenav {
+    width: var(--nav-w);
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 10% 100%, rgba(107,33,168,0.55) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 0%, rgba(107,33,168,0.45) 0%, transparent 55%),
+      var(--purple-deep);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 100;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 26px 22px 22px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .nav-brand-name {
+    font-family: 'League Spartan', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .nav-brand-name span {
+    color: #6b21a8;
+    text-shadow: 0 0 10px rgba(107,33,168,0.9), 0 0 22px rgba(107,33,168,0.5);
+  }
+
+  .nav-links {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 12px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    text-decoration: none;
+    user-select: none;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
+  .nav-item.active { background: rgba(255,255,255,0.12); color: #fff; }
+  .nav-item svg { flex-shrink: 0; opacity: 0.7; }
+  .nav-item.active svg, .nav-item:hover svg { opacity: 1; }
+
+  .nav-bottom {
+    padding: 14px 12px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .nav-logout {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 10px;
+    color: rgba(255,100,100,0.7);
+    font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: background 0.2s, color 0.2s;
+  }
+
+  .nav-logout:hover { background: rgba(255,80,80,0.1); color: rgba(255,120,120,1); }
+
+  .main {
+    margin-left: var(--nav-w);
+    flex: 1;
+    padding: 32px 32px 48px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .greeting {
+    font-family: 'League Spartan', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .greeting span { color: var(--purple-accent); }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card-bg);
+    border: 1.5px solid rgba(107,33,168,0.15);
+    border-radius: 10px;
+    padding: 10px 16px;
+    width: 240px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-bar:focus-within {
+    border-color: var(--purple-accent);
+    box-shadow: 0 0 0 3px rgba(107,33,168,0.1);
+  }
+
+  .search-bar input {
+    border: none; outline: none; background: transparent;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px; color: var(--text); width: 100%;
+  }
+
+  .search-bar input::placeholder { color: var(--text-sub); }
+
+  /* ── Log Transaction Button ── */
+  .btn-log {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: var(--purple-accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+    white-space: nowrap;
+    box-shadow: 0 2px 12px rgba(107,33,168,0.3);
+  }
+
+  .btn-log:hover {
+    background: #7c3aed;
+    box-shadow: 0 4px 18px rgba(107,33,168,0.45);
+    transform: translateY(-1px);
+  }
+
+  .btn-log:active { transform: translateY(0); }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 2px 16px rgba(45,16,80,0.07);
+    border: 1px solid rgba(107,33,168,0.07);
+    overflow: hidden;
+    animation: fadeUp 0.45s cubic-bezier(0.16,1,0.3,1) both;
+    animation-delay: 0.08s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .table-wrap {
+    overflow-y: auto;
+    max-height: calc(100vh - 200px);
+    flex: 1;
+  }
+
+  .table-wrap::-webkit-scrollbar { width: 6px; }
+  .table-wrap::-webkit-scrollbar-track { background: transparent; }
+  .table-wrap::-webkit-scrollbar-thumb { background: rgba(107,33,168,0.2); border-radius: 99px; }
+  .table-wrap::-webkit-scrollbar-thumb:hover { background: rgba(107,33,168,0.4); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead { position: sticky; top: 0; z-index: 2; }
+
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-sub);
+    background: rgba(107,33,168,0.04);
+    border-bottom: 1px solid var(--table-border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  thead th:hover { color: var(--purple-accent); }
+  .sort-icon { font-size: 9px; opacity: 0.45; margin-left: 3px; }
+  thead th.sorted { color: var(--purple-accent); }
+  thead th.sorted .sort-icon { opacity: 1; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--table-border);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(107,33,168,0.05); }
+  tbody tr:hover td:first-child { color: var(--purple-accent); }
+
+  tbody td {
+    padding: 11px 16px;
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  tbody tr td:last-child::after {
+    content: '→';
+    float: right;
+    color: rgba(107,33,168,0.25);
+    font-size: 12px;
+    transition: color 0.15s, transform 0.15s;
+    display: inline-block;
+  }
+
+  tbody tr:hover td:last-child::after {
+    color: var(--purple-accent);
+    transform: translateX(3px);
+  }
+
+  .card-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--table-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .page-info { font-size: 12px; color: var(--text-sub); font-weight: 500; }
+  .pagination { display: flex; gap: 4px; }
+
+  .page-btn {
+    width: 30px; height: 30px;
+    border-radius: 7px;
+    border: 1.5px solid rgba(107,33,168,0.15);
+    background: transparent;
+    color: var(--text-sub);
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .page-btn:hover { background: rgba(107,33,168,0.06); color: var(--purple-accent); border-color: rgba(107,33,168,0.3); }
+  .page-btn.active { background: var(--purple-accent); color: #fff; border-color: var(--purple-accent); }
+  .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .empty-state {
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-sub);
+    font-size: 13px;
+  }
+
+  /* ── MODAL OVERLAY ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(29,10,58,0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── MODAL BOX ── */
+  .modal {
+    background: var(--card-bg);
+    border-radius: 18px;
+    box-shadow: 0 24px 64px rgba(45,16,80,0.22), 0 4px 16px rgba(45,16,80,0.1);
+    width: 560px;
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 60px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.26s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0) scale(1);
+  }
+
+  /* ── MODAL HEADER ── */
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--table-border);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .modal-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .modal-title {
+    font-family: 'League Spartan', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    border: 1.5px solid rgba(107,33,168,0.2);
+    border-radius: 8px;
+    padding: 5px 12px;
+    background: rgba(107,33,168,0.04);
+  }
+
+  .modal-status {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 13px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(107,33,168,0.2);
+    color: var(--purple-accent);
+    background: rgba(107,33,168,0.06);
+  }
+
+  .modal-status.status-normal { color: #15803d; background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.25); }
+  .modal-status.status-flagged { color: #dc2626; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); }
+
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(107,33,168,0.15);
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .modal-close:hover {
+    background: rgba(239,68,68,0.08);
+    border-color: rgba(239,68,68,0.3);
+    color: #dc2626;
+  }
+
+  /* ── MODAL META ── */
+  .modal-meta {
+    display: flex;
+    gap: 24px;
+    padding: 12px 22px;
+    background: rgba(107,33,168,0.025);
+    border-bottom: 1px solid var(--table-border);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .modal-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .modal-meta-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-sub);
+  }
+
+  .modal-meta-value {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* ── MODAL TABLE ── */
+  .modal-table-wrap {
+    overflow-y: auto;
+    flex: 1;
+    max-height: 340px;
+  }
+
+  .modal-table-wrap::-webkit-scrollbar { width: 5px; }
+  .modal-table-wrap::-webkit-scrollbar-track { background: transparent; }
+  .modal-table-wrap::-webkit-scrollbar-thumb { background: rgba(107,33,168,0.18); border-radius: 99px; }
+
+  .modal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .modal-table thead th {
+    padding: 10px 22px;
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-sub);
+    background: rgba(107,33,168,0.03);
+    border-bottom: 1px solid var(--table-border);
+    white-space: nowrap;
+    cursor: default;
+    user-select: none;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .modal-table thead th:hover { color: var(--text-sub); }
+
+  .modal-table tbody tr {
+    border-bottom: 1px solid var(--table-border);
+    transition: background 0.12s;
+    cursor: default;
+  }
+
+  .modal-table tbody tr:last-child { border-bottom: none; }
+  .modal-table tbody tr:hover { background: rgba(107,33,168,0.025); }
+  .modal-table tbody tr:hover td:last-child::after { content: none; }
+  .modal-table tbody td {
+    padding: 10px 22px;
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* ── MODAL FOOTER ── */
+  .modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--table-border);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-shrink: 0;
+    background: rgba(107,33,168,0.02);
+  }
+
+  .modal-total-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .modal-total-value {
+    font-family: 'League Spartan', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--purple-accent);
+    letter-spacing: -0.01em;
+  }
+
+  /* ── LOG TRANSACTION MODAL ── */
+  .log-modal {
+    width: 480px;
+  }
+
+  .log-form {
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    max-height: calc(100vh - 200px);
+  }
+
+  .log-form::-webkit-scrollbar { width: 5px; }
+  .log-form::-webkit-scrollbar-track { background: transparent; }
+  .log-form::-webkit-scrollbar-thumb { background: rgba(107,33,168,0.18); border-radius: 99px; }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .form-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-sub);
+  }
+
+  .form-input, .form-select {
+    border: 1.5px solid rgba(107,33,168,0.15);
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  .form-input:focus, .form-select:focus {
+    border-color: var(--purple-accent);
+    box-shadow: 0 0 0 3px rgba(107,33,168,0.1);
+  }
+
+  .form-input::placeholder { color: var(--text-sub); }
+
+  /* ── Line items builder ── */
+  .items-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-sub);
+    margin-bottom: 2px;
+  }
+
+  .line-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .line-item-row {
+    display: grid;
+    grid-template-columns: 1fr 70px auto 28px;
+    gap: 6px;
+    align-items: center;
+    animation: fadeUp 0.2s ease both;
+  }
+
+  .line-item-row .form-input { font-size: 12.5px; padding: 8px 11px; }
+
+  .btn-remove-item {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    border: 1.5px solid rgba(239,68,68,0.2);
+    background: rgba(239,68,68,0.05);
+    color: rgba(220,38,38,0.6);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .btn-remove-item:hover {
+    background: rgba(239,68,68,0.1);
+    border-color: rgba(239,68,68,0.4);
+    color: #dc2626;
+  }
+
+  .btn-add-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1.5px dashed rgba(107,33,168,0.25);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--purple-accent);
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .btn-add-item:hover {
+    background: rgba(107,33,168,0.05);
+    border-color: rgba(107,33,168,0.45);
+  }
+
+  .log-total-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(107,33,168,0.04);
+    border: 1px solid rgba(107,33,168,0.1);
+    border-radius: 10px;
+  }
+
+  .log-total-label { font-size: 12px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.05em; }
+  .log-total-value { font-family: 'League Spartan', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--purple-accent); }
+
+  .log-form-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--table-border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    background: rgba(107,33,168,0.02);
+  }
+
+  .btn-cancel {
+    padding: 9px 18px;
+    border: 1.5px solid rgba(107,33,168,0.18);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-sub);
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .btn-cancel:hover { background: rgba(107,33,168,0.05); color: var(--text); }
+
+  .btn-submit {
+    padding: 9px 22px;
+    border: none;
+    border-radius: 9px;
+    background: var(--purple-accent);
+    color: #fff;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+    box-shadow: 0 2px 10px rgba(107,33,168,0.25);
+  }
+
+  .btn-submit:hover { background: #7c3aed; box-shadow: 0 4px 16px rgba(107,33,168,0.4); transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  /* column header row for line items */
+  .line-items-header {
+    display: grid;
+    grid-template-columns: 1fr 70px 80px 28px;
+    gap: 6px;
+    padding: 0 2px;
+  }
+
+  .line-items-header span {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-sub);
+  }
+
+  /* ── Autocomplete ── */
+  .autocomplete-wrap {
+    position: relative;
+    flex: 1;
+  }
+
+  .autocomplete-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0; right: 0;
+    background: var(--card-bg);
+    border: 1.5px solid rgba(107,33,168,0.2);
+    border-radius: 9px;
+    box-shadow: 0 8px 24px rgba(45,16,80,0.12);
+    z-index: 200;
+    overflow: hidden;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  .autocomplete-dropdown::-webkit-scrollbar { width: 4px; }
+  .autocomplete-dropdown::-webkit-scrollbar-thumb { background: rgba(107,33,168,0.2); border-radius: 99px; }
+
+  .autocomplete-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 13px;
+    cursor: pointer;
+    font-size: 12.5px;
+    transition: background 0.12s;
+    border-bottom: 1px solid rgba(107,33,168,0.06);
+  }
+
+  .autocomplete-option:last-child { border-bottom: none; }
+  .autocomplete-option:hover, .autocomplete-option.highlighted { background: rgba(107,33,168,0.07); }
+
+  .autocomplete-option-name { font-weight: 600; color: var(--text); }
+  .autocomplete-option-price { font-size: 11.5px; color: var(--purple-accent); font-weight: 700; }
+
+  .autocomplete-empty {
+    padding: 10px 13px;
+    font-size: 12px;
+    color: var(--text-sub);
+    text-align: center;
+  }
+
+  .item-price-display {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--purple-accent);
+    padding: 8px 4px;
+    min-width: 70px;
+    text-align: right;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- VIEW TRANSACTION MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-title" id="modalTitle">Transaction Details : ID 1</div>
+        <div class="modal-status status-normal" id="modalStatus">Status: Normal</div>
+      </div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-meta" id="modalMeta"></div>
+    <div class="modal-table-wrap">
+      <table class="modal-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Items Sold</th>
+            <th>Amount</th>
+            <th>Ind Price</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody id="modalTableBody"></tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <span class="modal-total-label">Total Amount:</span>
+      <span class="modal-total-value" id="modalTotal">₱0.00</span>
+    </div>
+  </div>
+</div>
+
+<!-- LOG TRANSACTION MODAL -->
+<div class="modal-overlay" id="logModalOverlay">
+  <div class="modal log-modal" id="logModal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-title">Log New Transaction</div>
+      </div>
+      <button class="modal-close" id="logModalClose">✕</button>
+    </div>
+
+    <div class="log-form" id="logForm">
+      <div>
+        <div class="items-section-label" style="margin-bottom:8px;">Line Items</div>
+        <div class="line-items-header">
+          <span>Product</span>
+          <span>Qty</span>
+          <span style="text-align:right">Price</span>
+          <span></span>
+        </div>
+        <div style="margin-top:6px;" id="lineItemsList" class="line-items-list"></div>
+        <button class="btn-add-item" id="btnAddItem" style="margin-top:8px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Item
+        </button>
+      </div>
+
+      <div class="log-total-row">
+        <span class="log-total-label">Total</span>
+        <span class="log-total-value" id="logRunningTotal">₱0.00</span>
+      </div>
+    </div>
+
+    <div class="log-form-footer">
+      <button class="btn-cancel" id="logCancelBtn">Cancel</button>
+      <button class="btn-submit" id="logSubmitBtn">Save Transaction</button>
+    </div>
+  </div>
+</div>
+
+<nav class="sidenav">
+  <div class="nav-brand">
+    <img src="../inbentaryiconinverse.png" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
+    <div class="nav-brand-name">in<span>BENTA</span>ry</div>
+  </div>
+
+  <div class="nav-links">
+    <a class="nav-item" href="dashboard.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="products.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      </svg>
+      Products
+    </a>
+    <a class="nav-item active" href="transactions.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      Log Transactions
+    </a>
+    <a class="nav-item" href="report.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
+      </svg>
+      Report and Analytics
+    </a>
+  </div>
+
+  <div class="nav-bottom">
+    <div class="nav-logout">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      Log out
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+
+  <div class="topbar">
+    <h1 class="greeting">Hello, <span id="username">Rio</span>!</h1>
+    <div class="topbar-right">
+      <div class="search-bar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b6b8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search transactions…"/>
+      </div>
+      <button class="btn-log" id="btnOpenLog">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Log Transaction
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-col="id">Id <span class="sort-icon">↕</span></th>
+            <th data-col="user">User <span class="sort-icon">↕</span></th>
+            <th data-col="timestamp">Timestamp <span class="sort-icon">↕</span></th>
+            <th data-col="total">Total Amount <span class="sort-icon">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="txTable"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;">No transactions found.</div>
+    </div>
+    <div class="card-footer">
+      <span class="page-info" id="pageInfo"></span>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  /* ── Product catalog ── */
+  const PRODUCTS = [
+    { name: 'Piyaya',           price: 63.00 },
+    { name: 'Basi (500ml)',     price: 120.00 },
+    { name: 'Basi (1L)',        price: 220.00 },
+    { name: 'Barquillos',       price: 45.00 },
+    { name: 'Frozen Bangus',    price: 95.00 },
+    { name: 'Frozen Tilapia',   price: 70.00 },
+    { name: 'Canned Sardines',  price: 28.00 },
+    { name: 'Canned Tuna',      price: 38.00 },
+    { name: 'Longganisa',       price: 85.00 },
+    { name: 'Dinuguan',         price: 55.00 },
+    { name: 'Buko Juice',       price: 35.00 },
+    { name: 'Empanada',         price: 15.00 },
+    { name: 'Tupig',            price: 20.00 },
+    { name: 'Tinapay',          price: 10.00 },
+    { name: 'Salabat',          price: 25.00 },
+  ];
+
+  /* ── Transaction data ── */
+  const transactions = [
+    {
+      id: 1, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 23:58:00 GMT', total: 63.00, status: 'Normal',
+      items: [{ id: 12, name: 'Piyaya', amount: 1, price: 63.00 }]
+    },
+    {
+      id: 2, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 22:14:00 GMT', total: 120.00, status: 'Normal',
+      items: [{ id: 13, name: 'Basi (500ml)', amount: 1, price: 120.00 }]
+    },
+    {
+      id: 3, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 20:05:00 GMT', total: 45.00, status: 'Normal',
+      items: [{ id: 14, name: 'Barquillos', amount: 1, price: 45.00 }]
+    },
+    {
+      id: 4, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 18:30:00 GMT', total: 95.00, status: 'Normal',
+      items: [{ id: 15, name: 'Frozen Bangus', amount: 1, price: 95.00 }]
+    },
+    {
+      id: 5, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 16:47:00 GMT', total: 28.00, status: 'Normal',
+      items: [{ id: 16, name: 'Canned Sardines', amount: 1, price: 28.00 }]
+    },
+    {
+      id: 6, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 15:20:00 GMT', total: 220.00, status: 'Normal',
+      items: [{ id: 17, name: 'Basi (1L)', amount: 1, price: 220.00 }]
+    },
+    {
+      id: 7, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 13:55:00 GMT', total: 105.00, status: 'Normal',
+      items: [
+        { id: 18, name: 'Buko Juice', amount: 2, price: 35.00 },
+        { id: 19, name: 'Empanada', amount: 2, price: 15.00 },
+        { id: 20, name: 'Tupig', amount: 1, price: 20.00 },
+      ]
+    },
+    {
+      id: 8, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 12:10:00 GMT', total: 85.00, status: 'Normal',
+      items: [{ id: 21, name: 'Longganisa', amount: 1, price: 85.00 }]
+    },
+    {
+      id: 9, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 10:33:00 GMT', total: 55.00, status: 'Normal',
+      items: [{ id: 22, name: 'Dinuguan', amount: 1, price: 55.00 }]
+    },
+    {
+      id: 10, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 09:01:00 GMT', total: 75.00, status: 'Normal',
+      items: [
+        { id: 23, name: 'Salabat', amount: 2, price: 25.00 },
+        { id: 24, name: 'Tinapay', amount: 2, price: 10.00 },
+        { id: 25, name: 'Tupig', amount: 1, price: 20.00 },
+      ]
+    },
+    {
+      id: 11, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 23:44:00 GMT', total: 10.00, status: 'Normal',
+      items: [{ id: 26, name: 'Tinapay', amount: 1, price: 10.00 }]
+    },
+    {
+      id: 12, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 21:17:00 GMT', total: 38.00, status: 'Normal',
+      items: [{ id: 27, name: 'Canned Tuna', amount: 1, price: 38.00 }]
+    },
+    {
+      id: 13, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 19:05:00 GMT', total: 20.00, status: 'Normal',
+      items: [{ id: 28, name: 'Tupig', amount: 1, price: 20.00 }]
+    },
+    {
+      id: 14, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 17:30:00 GMT', total: 70.00, status: 'Normal',
+      items: [{ id: 29, name: 'Frozen Tilapia', amount: 1, price: 70.00 }]
+    },
+    {
+      id: 15, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 15:48:00 GMT', total: 63.00, status: 'Normal',
+      items: [{ id: 30, name: 'Piyaya', amount: 1, price: 63.00 }]
+    },
+    {
+      id: 16, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 14:02:00 GMT', total: 45.00, status: 'Normal',
+      items: [{ id: 31, name: 'Barquillos', amount: 1, price: 45.00 }]
+    },
+    {
+      id: 17, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 11:20:00 GMT', total: 120.00, status: 'Normal',
+      items: [{ id: 32, name: 'Basi (500ml)', amount: 1, price: 120.00 }]
+    },
+    {
+      id: 18, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 09:55:00 GMT', total: 95.00, status: 'Normal',
+      items: [{ id: 33, name: 'Frozen Bangus', amount: 1, price: 95.00 }]
+    },
+  ];
+
+  let currentPage = 1;
+  const PER_PAGE = 15;
+  let sortCol = 'id';
+  let sortDir = 1;
+
+  const storedName = localStorage.getItem('inbentary_username');
+  if (storedName) document.getElementById('username').textContent = storedName;
+
+  /* ── Table render ── */
+  function getFiltered() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    return transactions
+      .filter(t => !q || t.user.toLowerCase().includes(q) || t.timestamp.toLowerCase().includes(q) || String(t.id).includes(q))
+      .sort((a, b) => {
+        let av = a[sortCol], bv = b[sortCol];
+        if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+        return av < bv ? -sortDir : av > bv ? sortDir : 0;
+      });
+  }
+
+  function render() {
+    const filtered = getFiltered();
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const slice = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+    const tbody = document.getElementById('txTable');
+    const empty = document.getElementById('emptyState');
+
+    if (slice.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+    } else {
+      empty.style.display = 'none';
+      tbody.innerHTML = slice.map(t => `<tr data-id="${t.id}">
+        <td>${t.id}</td>
+        <td style="font-weight:600">${t.user}</td>
+        <td style="color:var(--text-sub);font-size:11.5px">${t.timestamp}</td>
+        <td>₱${t.total.toFixed(2)}</td>
+      </tr>`).join('');
+
+      tbody.querySelectorAll('tr').forEach(row => {
+        row.addEventListener('click', () => openModal(Number(row.dataset.id)));
+      });
+    }
+
+    const start = total === 0 ? 0 : (currentPage - 1) * PER_PAGE + 1;
+    const end = Math.min(currentPage * PER_PAGE, total);
+    document.getElementById('pageInfo').textContent = `Showing ${start}–${end} of ${total} transactions`;
+
+    const pag = document.getElementById('pagination');
+    pag.innerHTML = '';
+
+    const addPageBtn = (label, page, disabled, active) => {
+      const b = document.createElement('button');
+      b.className = 'page-btn' + (active ? ' active' : '');
+      b.textContent = label;
+      b.disabled = disabled;
+      b.onclick = () => { currentPage = page; render(); };
+      pag.appendChild(b);
+    };
+
+    addPageBtn('‹', currentPage - 1, currentPage === 1, false);
+    for (let i = 1; i <= totalPages; i++) {
+      if (totalPages <= 7 || i === 1 || i === totalPages || Math.abs(i - currentPage) <= 1) {
+        addPageBtn(i, i, false, i === currentPage);
+      } else if (Math.abs(i - currentPage) === 2) {
+        const d = document.createElement('button');
+        d.className = 'page-btn'; d.textContent = '…'; d.disabled = true;
+        pag.appendChild(d);
+      }
+    }
+    addPageBtn('›', currentPage + 1, currentPage === totalPages, false);
+
+    document.querySelectorAll('thead th[data-col]').forEach(th => {
+      th.classList.toggle('sorted', th.dataset.col === sortCol);
+      const icon = th.querySelector('.sort-icon');
+      icon.textContent = th.dataset.col === sortCol ? (sortDir === 1 ? '↑' : '↓') : '↕';
+    });
+  }
+
+  document.querySelectorAll('thead th[data-col]').forEach(th => {
+    th.addEventListener('click', () => {
+      if (sortCol === th.dataset.col) sortDir *= -1;
+      else { sortCol = th.dataset.col; sortDir = 1; }
+      currentPage = 1;
+      render();
+    });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; render(); });
+
+  /* ── View Modal ── */
+  function openModal(id) {
+    const tx = transactions.find(t => t.id === id);
+    if (!tx) return;
+
+    document.getElementById('modalTitle').textContent = `Transaction Details : ID ${tx.id}`;
+
+    const statusEl = document.getElementById('modalStatus');
+    statusEl.textContent = `Status: ${tx.status}`;
+    statusEl.className = 'modal-status status-' + tx.status.toLowerCase();
+
+    // Total item count (sum of all amounts)
+    const totalItems = tx.items.reduce((sum, item) => sum + item.amount, 0);
+
+    document.getElementById('modalMeta').innerHTML = `
+      <div class="modal-meta-item">
+        <span class="modal-meta-label">User</span>
+        <span class="modal-meta-value">${tx.user}</span>
+      </div>
+      <div class="modal-meta-item">
+        <span class="modal-meta-label">Timestamp</span>
+        <span class="modal-meta-value">${tx.timestamp}</span>
+      </div>
+      <div class="modal-meta-item">
+        <span class="modal-meta-label">Items</span>
+        <span class="modal-meta-value">${totalItems} item${totalItems !== 1 ? 's' : ''}</span>
+      </div>
+    `;
+
+    document.getElementById('modalTableBody').innerHTML = tx.items.map(item => {
+      const subtotal = item.amount * item.price;
+      return `<tr>
+        <td>${item.id}</td>
+        <td style="font-weight:600">${item.name}</td>
+        <td>${item.amount}</td>
+        <td>₱${item.price.toFixed(2)}</td>
+        <td style="font-weight:700;color:var(--purple-accent)">₱${subtotal.toFixed(2)}</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('modalTotal').textContent = '₱' + tx.total.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  });
+
+  /* ── Log Transaction Modal ── */
+  let lineItemCounter = 0;
+
+  function addLineItem() {
+    const list = document.getElementById('lineItemsList');
+    const rowId = ++lineItemCounter;
+    const row = document.createElement('div');
+    row.className = 'line-item-row';
+    row.dataset.rowId = rowId;
+    row.dataset.price = '0';
+
+    row.innerHTML = `
+      <div class="autocomplete-wrap">
+        <input class="form-input item-name" type="text" placeholder="Search product…" autocomplete="off"/>
+        <div class="autocomplete-dropdown" style="display:none;"></div>
+      </div>
+      <input class="form-input item-qty" type="number" placeholder="1" min="1" value="1"/>
+      <span class="item-price-display">—</span>
+      <button class="btn-remove-item" title="Remove">✕</button>
+    `;
+
+    const nameInput = row.querySelector('.item-name');
+    const dropdown = row.querySelector('.autocomplete-dropdown');
+    let highlightIdx = -1;
+
+    function showDropdown(query) {
+      const q = query.toLowerCase();
+      const matches = q
+        ? PRODUCTS.filter(p => p.name.toLowerCase().includes(q))
+        : PRODUCTS;
+
+      dropdown.innerHTML = '';
+      highlightIdx = -1;
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = '<div class="autocomplete-empty">No products found</div>';
+        dropdown.style.display = 'block';
+        return;
+      }
+
+      matches.forEach((p, i) => {
+        const opt = document.createElement('div');
+        opt.className = 'autocomplete-option';
+        opt.innerHTML = `<span class="autocomplete-option-name">${p.name}</span><span class="autocomplete-option-price">₱${p.price.toFixed(2)}</span>`;
+        opt.addEventListener('mousedown', e => {
+          e.preventDefault();
+          selectProduct(p);
+        });
+        dropdown.appendChild(opt);
+      });
+
+      dropdown.style.display = 'block';
+    }
+
+    function hideDropdown() {
+      dropdown.style.display = 'none';
+      highlightIdx = -1;
+    }
+
+    function selectProduct(p) {
+      nameInput.value = p.name;
+      row.dataset.price = p.price;
+      row.querySelector('.item-price-display').textContent = '₱' + p.price.toFixed(2);
+      hideDropdown();
+      updateRunningTotal();
+    }
+
+    nameInput.addEventListener('input', () => {
+      row.dataset.price = '0';
+      row.querySelector('.item-price-display').textContent = '—';
+      showDropdown(nameInput.value);
+      updateRunningTotal();
+    });
+
+    nameInput.addEventListener('focus', () => showDropdown(nameInput.value));
+
+    nameInput.addEventListener('blur', () => setTimeout(hideDropdown, 120));
+
+    nameInput.addEventListener('keydown', e => {
+      const opts = dropdown.querySelectorAll('.autocomplete-option');
+      if (!opts.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        highlightIdx = Math.min(highlightIdx + 1, opts.length - 1);
+        opts.forEach((o, i) => o.classList.toggle('highlighted', i === highlightIdx));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        highlightIdx = Math.max(highlightIdx - 1, 0);
+        opts.forEach((o, i) => o.classList.toggle('highlighted', i === highlightIdx));
+      } else if (e.key === 'Enter' && highlightIdx >= 0) {
+        e.preventDefault();
+        const match = PRODUCTS.filter(p => p.name.toLowerCase().includes(nameInput.value.toLowerCase()));
+        if (match[highlightIdx]) selectProduct(match[highlightIdx]);
+      } else if (e.key === 'Escape') {
+        hideDropdown();
+      }
+    });
+
+    row.querySelector('.btn-remove-item').addEventListener('click', () => {
+      row.remove();
+      updateRunningTotal();
+    });
+
+    row.querySelector('.item-qty').addEventListener('input', updateRunningTotal);
+
+    list.appendChild(row);
+    nameInput.focus();
+  }
+
+  function updateRunningTotal() {
+    let total = 0;
+    document.querySelectorAll('#lineItemsList .line-item-row').forEach(row => {
+      const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+      const price = parseFloat(row.dataset.price) || 0;
+      total += qty * price;
+    });
+    document.getElementById('logRunningTotal').textContent = '₱' + total.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function openLogModal() {
+    document.getElementById('lineItemsList').innerHTML = '';
+    lineItemCounter = 0;
+    document.getElementById('logRunningTotal').textContent = '₱0.00';
+    addLineItem();
+    document.getElementById('logModalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLogModal() {
+    document.getElementById('logModalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('btnOpenLog').addEventListener('click', openLogModal);
+  document.getElementById('logModalClose').addEventListener('click', closeLogModal);
+  document.getElementById('logCancelBtn').addEventListener('click', closeLogModal);
+  document.getElementById('logModalOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('logModalOverlay')) closeLogModal();
+  });
+  document.getElementById('btnAddItem').addEventListener('click', addLineItem);
+
+  document.getElementById('logSubmitBtn').addEventListener('click', () => {
+    const user = localStorage.getItem('inbentary_username') || 'Rio';
+    const rows = document.querySelectorAll('#lineItemsList .line-item-row');
+    const items = [];
+    let valid = true;
+
+    rows.forEach(row => {
+      const name = row.querySelector('.item-name').value.trim();
+      const qty = parseInt(row.querySelector('.item-qty').value) || 0;
+      const price = parseFloat(row.dataset.price) || 0;
+      if (!name || qty <= 0 || price === 0) { valid = false; return; }
+      items.push({ id: Date.now() + Math.random(), name, amount: qty, price });
+    });
+
+    if (!valid || items.length === 0) {
+      alert('Please select a product from the list for each item before saving.');
+      return;
+    }
+
+    const total = items.reduce((s, i) => s + i.amount * i.price, 0);
+    const newId = transactions.length > 0 ? Math.max(...transactions.map(t => t.id)) + 1 : 1;
+    const now = new Date().toUTCString();
+
+    transactions.unshift({ id: newId, user, timestamp: now, total, status: 'Normal', items });
+
+    closeLogModal();
+    currentPage = 1;
+    render();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeModal();
+      closeLogModal();
+    }
+  });
+
+  render();
+</script>
+
+</body>
+</html>

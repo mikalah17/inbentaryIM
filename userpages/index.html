@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>inBENTAry</title>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800&family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #2d1050;
+    --border: rgba(255,255,255,0.15);
+    --muted: rgba(255,255,255,0.5);
+  }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--bg);
+    color: #fff;
+    height: 100vh;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 15% 100%, rgba(107,33,168,0.45) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 85% 0%, rgba(107,33,168,0.35) 0%, transparent 55%),
+      var(--bg);
+  }
+
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0;
+  }
+  .orb1 { width: 400px; height: 400px; background: rgba(107,33,168,0.2); top: -80px; right: -80px; animation: drift1 12s ease-in-out infinite; }
+  .orb2 { width: 300px; height: 300px; background: rgba(107,33,168,0.15); bottom: -60px; left: -60px; animation: drift2 15s ease-in-out infinite; }
+
+  @keyframes drift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-20px,20px)} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(15px,-15px)} }
+
+  .stage {
+    position: relative; z-index: 10;
+    height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    user-select: none;
+  }
+
+  .logo-lockup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+    margin-bottom: 1.8rem;
+    animation: rise 0.9s cubic-bezier(0.16,1,0.3,1) both;
+  }
+
+  .logo-icon {
+    width: 136px;
+    height: 136px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 0 24px rgba(255,255,255,0.2));
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .wordmark {
+    font-family: 'League Spartan', sans-serif;
+    font-size: clamp(3.5rem, 10vw, 7rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    color: #fff;
+  }
+
+  .wordmark .accent {
+    position: relative;
+    display: inline-block;
+    color: #fff;
+  }
+  .wordmark .accent::after {
+    content: attr(data-text);
+    position: absolute; inset: 0;
+    color: #bf7eff;
+    filter: blur(10px);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  .tagline-wrap {
+    animation: rise 0.9s 0.15s cubic-bezier(0.16,1,0.3,1) both;
+    margin-bottom: 2.8rem;
+  }
+  .tagline {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    font-weight: 300;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.65;
+  }
+  .tagline em {
+    font-style: italic;
+    color: rgba(255,255,255,0.85);
+    font-weight: 400;
+  }
+
+  .cta-wrap {
+    animation: rise 0.9s 0.25s cubic-bezier(0.16,1,0.3,1) both;
+    display: flex; flex-direction: column; align-items: center; gap: 0.9rem;
+  }
+
+  .cta-btn {
+    padding: 0.85rem 2.6rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: rgba(107,33,168,0.3);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.3s, background 0.3s, transform 0.2s;
+  }
+  .cta-btn:hover { border-color: rgba(255,255,255,0.35); background: rgba(107,33,168,0.5); transform: translateY(-2px); }
+  .cta-btn:active { transform: translateY(0); }
+
+  .hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    animation: blink 3s ease-in-out infinite;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes blink {
+    0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+
+  .ripple {
+    position: fixed; border-radius: 50%;
+    width: 10px; height: 10px;
+    background: rgba(255,255,255,0.15);
+    pointer-events: none; z-index: 100;
+    transform: translate(-50%,-50%) scale(0);
+    animation: rippleOut 0.6s ease-out forwards;
+  }
+  @keyframes rippleOut {
+    to { transform: translate(-50%,-50%) scale(25); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="stage">
+
+  <div class="logo-lockup">
+    <img class="logo-icon" src="../inbentaryiconinverse2.png" alt="inBENTAry" />
+    <h1 class="wordmark">in<span class="accent" data-text="BENTA">BENTA</span>ry</h1>
+  </div>
+
+  <div class="tagline-wrap">
+    <p class="tagline">Stock it. Track it. <em>Sell it.</em></p>
+  </div>
+
+  <div class="cta-wrap">
+    <button class="cta-btn" onclick="goToAuth()">Get Started</button>
+    <span class="hint">or tap anywhere to continue</span>
+  </div>
+
+</div>
+
+<script>
+  function goToAuth() {
+    window.location.href = 'authentication.html';
+  }
+
+  document.body.addEventListener('click', function(e) {
+    const r = document.createElement('div');
+    r.className = 'ripple';
+    r.style.left = e.clientX + 'px';
+    r.style.top = e.clientY + 'px';
+    document.body.appendChild(r);
+    r.addEventListener('animationend', () => r.remove());
+    setTimeout(goToAuth, 300);
+  });
+</script>
+
+</body>
+</html>

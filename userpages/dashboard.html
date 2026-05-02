@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>inBENTAry - Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple-deep: #2d1050;
+    --purple-accent: #6b21a8;
+    --purple-light: #bf7eff;
+    --border: rgba(255,255,255,0.12);
+    --muted: rgba(255,255,255,0.45);
+    --nav-w: 220px;
+    --bg: #f5f3fb;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --text-sub: #6b6b8a;
+    --table-border: rgba(107,33,168,0.1);
+  }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ── SIDENAV ── */
+  .sidenav {
+    width: var(--nav-w);
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 10% 100%, rgba(107,33,168,0.55) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 0%, rgba(107,33,168,0.45) 0%, transparent 55%),
+      var(--purple-deep);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 100;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 26px 22px 22px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .nav-brand-name {
+    font-family: 'League Spartan', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .nav-brand-name span {
+    color: #6b21a8;
+    text-shadow: 0 0 10px rgba(107,33,168,0.9), 0 0 22px rgba(107,33,168,0.5);
+  }
+
+  .nav-links {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 12px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    text-decoration: none;
+    user-select: none;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
+  .nav-item.active { background: rgba(255,255,255,0.12); color: #fff; }
+  .nav-item svg { flex-shrink: 0; opacity: 0.7; }
+  .nav-item.active svg, .nav-item:hover svg { opacity: 1; }
+
+  .nav-bottom {
+    padding: 14px 12px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .nav-logout {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 10px;
+    color: rgba(255,100,100,0.7);
+    font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: background 0.2s, color 0.2s;
+  }
+
+  .nav-logout:hover { background: rgba(255,80,80,0.1); color: rgba(255,120,120,1); }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: var(--nav-w);
+    flex: 1;
+    padding: 32px 32px 48px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .greeting {
+    font-family: 'League Spartan', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .greeting span { color: var(--purple-accent); }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card-bg);
+    border: 1.5px solid rgba(107,33,168,0.15);
+    border-radius: 10px;
+    padding: 10px 16px;
+    width: 240px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-bar:focus-within {
+    border-color: var(--purple-accent);
+    box-shadow: 0 0 0 3px rgba(107,33,168,0.1);
+  }
+
+  .search-bar input {
+    border: none; outline: none; background: transparent;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px; color: var(--text); width: 100%;
+  }
+
+  .search-bar input::placeholder { color: var(--text-sub); }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 2px 16px rgba(45,16,80,0.07);
+    border: 1px solid rgba(107,33,168,0.07);
+    overflow: hidden;
+    animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+  }
+
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    padding: 16px 22px 14px;
+    border-bottom: 1px solid var(--table-border);
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ── TABLE ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-sub);
+    background: rgba(107,33,168,0.04);
+    border-bottom: 1px solid var(--table-border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  thead th:hover { color: var(--purple-accent); }
+
+  .sort-icon { font-size: 9px; opacity: 0.45; margin-left: 3px; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--table-border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(107,33,168,0.03); }
+
+  tbody td {
+    padding: 11px 16px;
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  .stock-badge {
+    font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    display: inline-block;
+  }
+
+  .stock-low  { background: rgba(234,179,8,0.12); color: #a16207; }
+  .stock-out  { background: rgba(239,68,68,0.1);  color: #dc2626; }
+
+  .card-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--table-border);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .cta-btn {
+    padding: 9px 20px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(107,33,168,0.2);
+    background: rgba(107,33,168,0.05);
+    color: var(--purple-accent);
+    font-family: 'Manrope', sans-serif;
+    font-size: 12.5px; font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    text-decoration: none;
+  }
+
+  .cta-btn:hover {
+    background: rgba(107,33,168,0.1);
+    border-color: rgba(107,33,168,0.4);
+    transform: translateY(-1px);
+  }
+
+  .cta-btn:active { transform: translateY(0); }
+
+  /* ── BOTTOM ROW ── */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+
+  /* ── PIE CHART ── */
+  .pie-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 20px 22px 8px;
+  }
+
+  .legend {
+    display: flex; flex-direction: column; gap: 9px;
+  }
+
+  .legend-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12.5px; color: var(--text); font-weight: 500;
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  .legend-pct {
+    margin-left: 6px; font-size: 11.5px;
+    color: var(--text-sub); font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDENAV -->
+<nav class="sidenav">
+  <div class="nav-brand">
+    <img src="../inbentaryiconinverse2.png" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
+    <div class="nav-brand-name">in<span>BENTA</span>ry</div>
+  </div>
+
+  <div class="nav-links">
+    <a class="nav-item active" href="index.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="products.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      </svg>
+      Products
+    </a>
+    <a class="nav-item" href="transactions.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      Log Transactions
+    </a>
+    <a class="nav-item" href="report.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
+      </svg>
+      Report and Analytics
+    </a>
+  </div>
+
+  <div class="nav-bottom">
+    <div class="nav-logout">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      Log out
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <h1 class="greeting">Hello, <span id="username">Rio</span>!</h1>
+    <div class="search-bar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b6b8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Search…"/>
+    </div>
+  </div>
+
+  <!-- LOW STOCK PRODUCTS TABLE -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Low Stock Products</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Id <span class="sort-icon">↕</span></th>
+          <th>Products <span class="sort-icon">↕</span></th>
+          <th>Category <span class="sort-icon">↕</span></th>
+          <th>Price <span class="sort-icon">↕</span></th>
+          <th>Stock <span class="sort-icon">↕</span></th>
+          <th>Reorder Level <span class="sort-icon">↕</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Piyaya</td><td>Pastries</td><td>₱63.00</td><td><span class="stock-badge stock-low">10</span></td><td>50</td></tr>
+        <tr><td>2</td><td>Barquillos</td><td>Pastries</td><td>₱45.00</td><td><span class="stock-badge stock-low">8</span></td><td>40</td></tr>
+        <tr><td>3</td><td>Canned Sardines</td><td>Canned Goods</td><td>₱28.00</td><td><span class="stock-badge stock-out">0</span></td><td>30</td></tr>
+        <tr><td>4</td><td>Basi (500ml)</td><td>Basi Goods</td><td>₱120.00</td><td><span class="stock-badge stock-low">5</span></td><td>20</td></tr>
+        <tr><td>5</td><td>Frozen Bangus</td><td>Frozen</td><td>₱95.00</td><td><span class="stock-badge stock-low">12</span></td><td>25</td></tr>
+        <tr><td>6</td><td>Empanada</td><td>Pastries</td><td>₱15.00</td><td><span class="stock-badge stock-out">0</span></td><td>50</td></tr>
+      </tbody>
+    </table>
+    <div class="card-footer">
+      <a href="products.html" class="cta-btn">Go to Products →</a>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="bottom-row">
+
+    <!-- TODAY'S TRANSACTIONS -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Today's Transactions</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Id <span class="sort-icon">↕</span></th>
+            <th>User <span class="sort-icon">↕</span></th>
+            <th>Timestamp <span class="sort-icon">↕</span></th>
+            <th>Total Amount <span class="sort-icon">↕</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 23:58:00 GMT</td><td>₱63.00</td></tr>
+          <tr><td>2</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 22:14:00 GMT</td><td>₱120.00</td></tr>
+          <tr><td>3</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 20:05:00 GMT</td><td>₱45.00</td></tr>
+          <tr><td>4</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 18:30:00 GMT</td><td>₱95.00</td></tr>
+          <tr><td>5</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 16:47:00 GMT</td><td>₱28.00</td></tr>
+        </tbody>
+      </table>
+      <div class="card-footer">
+        <a href="transactions.html" class="cta-btn">Go to Log Transaction →</a>
+      </div>
+    </div>
+
+    <!-- TOP SALES BY CATEGORY -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Top Sales by Category</span>
+      </div>
+      <div class="pie-section">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <!-- Beverages 38% -->
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#6b21a8" stroke-width="26"
+            stroke-dasharray="119.4 194.8" stroke-dashoffset="0" transform="rotate(-90 65 65)"/>
+          <!-- Canned Goods 28% -->
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#bf7eff" stroke-width="26"
+            stroke-dasharray="87.9 226.3" stroke-dashoffset="-119.4" transform="rotate(-90 65 65)"/>
+          <!-- Basi Goods 22% -->
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#e9d5ff" stroke-width="26"
+            stroke-dasharray="69.1 245.1" stroke-dashoffset="-207.3" transform="rotate(-90 65 65)"/>
+          <!-- Frozen 12% -->
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#d8b4fe" stroke-width="26"
+            stroke-dasharray="37.7 276.5" stroke-dashoffset="-276.4" transform="rotate(-90 65 65)"/>
+          <circle cx="65" cy="65" r="37" fill="white"/>
+          <text x="65" y="61" text-anchor="middle" font-family="League Spartan,sans-serif" font-size="14" font-weight="800" fill="#1a1a2e">38%</text>
+          <text x="65" y="74" text-anchor="middle" font-family="Manrope,sans-serif" font-size="8" fill="#6b6b8a">top cat.</text>
+        </svg>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#6b21a8"></div>Beverages<span class="legend-pct">38%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#bf7eff"></div>Canned Goods<span class="legend-pct">28%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#e9d5ff"></div>Basi Goods<span class="legend-pct">22%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#d8b4fe"></div>Frozen<span class="legend-pct">12%</span></div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <a href="report.html" class="cta-btn">Go to Report & Analytics →</a>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  const storedName = localStorage.getItem('inbentary_username');
+  if (storedName) document.getElementById('username').textContent = storedName;
+</script>
+
+</body>
+</html>
