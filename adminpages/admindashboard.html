@@ -30,7 +30,6 @@
     display: flex;
   }
 
-  /* ── SIDENAV ── */
   .sidenav {
     width: var(--nav-w);
     min-height: 100vh;
@@ -93,7 +92,7 @@
 
   .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
   .nav-item.active { background: rgba(255,255,255,0.12); color: #fff; }
-  .nav-item svg { flex-shrink: 0; opacity: 0.7; }
+  .nav-item svg { flex-shrink: 0; opacity: 0.7; fill: none; }
   .nav-item.active svg, .nav-item:hover svg { opacity: 1; }
 
   .nav-bottom {
@@ -109,9 +108,9 @@
     cursor: pointer; transition: background 0.2s, color 0.2s;
   }
 
+  .nav-logout svg { fill: none; flex-shrink: 0; }
   .nav-logout:hover { background: rgba(255,80,80,0.1); color: rgba(255,120,120,1); }
 
-  /* ── MAIN ── */
   .main {
     margin-left: var(--nav-w);
     flex: 1;
@@ -122,7 +121,6 @@
     gap: 22px;
   }
 
-  /* ── TOPBAR ── */
   .topbar {
     display: flex;
     align-items: center;
@@ -165,7 +163,6 @@
 
   .search-bar input::placeholder { color: var(--text-sub); }
 
-  /* ── CARD ── */
   .card {
     background: var(--card-bg);
     border-radius: 16px;
@@ -195,7 +192,6 @@
     color: var(--text);
   }
 
-  /* ── TABLE ── */
   table {
     width: 100%;
     border-collapse: collapse;
@@ -218,7 +214,6 @@
   }
 
   thead th:hover { color: var(--purple-accent); }
-
   .sort-icon { font-size: 9px; opacity: 0.45; margin-left: 3px; }
 
   tbody tr {
@@ -272,14 +267,12 @@
 
   .cta-btn:active { transform: translateY(0); }
 
-  /* ── BOTTOM ROW ── */
   .bottom-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 22px;
   }
 
-  /* ── PIE CHART ── */
   .pie-section {
     display: flex;
     align-items: center;
@@ -309,7 +302,6 @@
 </head>
 <body>
 
-<!-- SIDENAV -->
 <nav class="sidenav">
   <div class="nav-brand">
     <img src="../inbentaryiconinverse2.png" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
@@ -356,8 +348,6 @@
   </div>
 
   <div class="nav-bottom">
-
-  <div class="nav-bottom">
     <div class="nav-logout">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -368,10 +358,8 @@
   </div>
 </nav>
 
-<!-- MAIN -->
 <main class="main">
 
-  <!-- TOPBAR -->
   <div class="topbar">
     <h1 class="greeting">Hello, <span id="username">Rio</span>!</h1>
     <div class="search-bar">
@@ -382,7 +370,6 @@
     </div>
   </div>
 
-  <!-- LOW STOCK PRODUCTS TABLE -->
   <div class="card">
     <div class="card-header">
       <span class="card-title">Low Stock Products</span>
@@ -412,10 +399,8 @@
     </div>
   </div>
 
-  <!-- BOTTOM ROW -->
   <div class="bottom-row">
 
-    <!-- TODAY'S TRANSACTIONS -->
     <div class="card">
       <div class="card-header">
         <span class="card-title">Today's Transactions</span>
@@ -442,23 +427,18 @@
       </div>
     </div>
 
-    <!-- TOP SALES BY CATEGORY -->
     <div class="card">
       <div class="card-header">
         <span class="card-title">Top Sales by Category</span>
       </div>
       <div class="pie-section">
         <svg width="130" height="130" viewBox="0 0 130 130">
-          <!-- Beverages 38% -->
           <circle cx="65" cy="65" r="50" fill="none" stroke="#6b21a8" stroke-width="26"
             stroke-dasharray="119.4 194.8" stroke-dashoffset="0" transform="rotate(-90 65 65)"/>
-          <!-- Canned Goods 28% -->
           <circle cx="65" cy="65" r="50" fill="none" stroke="#bf7eff" stroke-width="26"
             stroke-dasharray="87.9 226.3" stroke-dashoffset="-119.4" transform="rotate(-90 65 65)"/>
-          <!-- Basi Goods 22% -->
           <circle cx="65" cy="65" r="50" fill="none" stroke="#e9d5ff" stroke-width="26"
             stroke-dasharray="69.1 245.1" stroke-dashoffset="-207.3" transform="rotate(-90 65 65)"/>
-          <!-- Frozen 12% -->
           <circle cx="65" cy="65" r="50" fill="none" stroke="#d8b4fe" stroke-width="26"
             stroke-dasharray="37.7 276.5" stroke-dashoffset="-276.4" transform="rotate(-90 65 65)"/>
           <circle cx="65" cy="65" r="37" fill="white"/>

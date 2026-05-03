@@ -169,7 +169,6 @@
 
   .search-bar input::placeholder { color: var(--text-sub); }
 
-  /* ── Log Transaction Button ── */
   .btn-log {
     display: flex;
     align-items: center;
@@ -258,6 +257,17 @@
     cursor: pointer;
   }
 
+  tbody tr.voided-row {
+    opacity: 0.6;
+  }
+
+  tbody tr.voided-row td {
+    text-decoration: line-through;
+    text-decoration-color: rgba(220,38,38,0.4);
+  }
+
+  tbody tr.voided-row td:last-child { text-decoration: none; }
+
   tbody tr:last-child { border-bottom: none; }
   tbody tr:hover { background: rgba(107,33,168,0.05); }
   tbody tr:hover td:first-child { color: var(--purple-accent); }
@@ -280,6 +290,36 @@
   tbody tr:hover td:last-child::after {
     color: var(--purple-accent);
     transform: translateX(3px);
+  }
+
+  /* Status badge in table */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .status-badge.badge-normal {
+    color: #15803d;
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.22);
+  }
+
+  .status-badge.badge-voided {
+    color: #dc2626;
+    background: rgba(239,68,68,0.09);
+    border: 1px solid rgba(239,68,68,0.22);
+  }
+
+  .status-badge.badge-flagged {
+    color: #b45309;
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.22);
   }
 
   .card-footer {
@@ -399,6 +439,7 @@
   }
 
   .modal-status.status-normal { color: #15803d; background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.25); }
+  .modal-status.status-voided { color: #dc2626; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); }
   .modal-status.status-flagged { color: #dc2626; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); }
 
   .modal-close {
@@ -510,10 +551,22 @@
     border-top: 1px solid var(--table-border);
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 12px;
     flex-shrink: 0;
     background: rgba(107,33,168,0.02);
+  }
+
+  .modal-footer-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .modal-total-label {
@@ -530,6 +583,141 @@
     font-weight: 800;
     color: var(--purple-accent);
     letter-spacing: -0.01em;
+  }
+
+  /* ── Void / Restore Buttons ── */
+  .btn-void {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border: 1.5px solid rgba(239,68,68,0.3);
+    border-radius: 9px;
+    background: rgba(239,68,68,0.06);
+    color: #dc2626;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-void:hover {
+    background: rgba(239,68,68,0.12);
+    border-color: rgba(239,68,68,0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-void:active { transform: translateY(0); }
+
+
+
+  /* ── Void Confirm Banner ── */
+  .void-confirm-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 22px;
+    background: rgba(239,68,68,0.07);
+    border-top: 1px solid rgba(239,68,68,0.18);
+    border-bottom: 1px solid rgba(239,68,68,0.18);
+    flex-shrink: 0;
+    animation: fadeUp 0.18s ease both;
+  }
+
+  .void-confirm-banner.visible {
+    display: flex;
+  }
+
+  .void-confirm-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #dc2626;
+  }
+
+  .void-confirm-text span {
+    font-weight: 400;
+    color: var(--text-sub);
+    display: block;
+    font-size: 11.5px;
+    margin-top: 1px;
+  }
+
+  .void-confirm-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn-confirm-void {
+    padding: 7px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #dc2626;
+    color: #fff;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-confirm-void:hover { background: #b91c1c; }
+
+  .btn-cancel-void {
+    padding: 7px 15px;
+    border: 1.5px solid rgba(107,33,168,0.15);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-sub);
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .btn-cancel-void:hover { background: rgba(107,33,168,0.05); color: var(--text); }
+
+  /* voided overlay on modal table */
+  .modal-voided-overlay {
+    display: none;
+    padding: 18px 22px;
+    background: rgba(239,68,68,0.04);
+    border-bottom: 1px solid rgba(239,68,68,0.12);
+    flex-shrink: 0;
+  }
+
+  .modal-voided-overlay.visible {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-voided-icon {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: rgba(239,68,68,0.12);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    color: #dc2626;
+  }
+
+  .modal-voided-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #dc2626;
+  }
+
+  .modal-voided-text span {
+    font-weight: 400;
+    color: var(--text-sub);
+    font-size: 11.5px;
+    display: block;
+    margin-top: 1px;
   }
 
   /* ── LOG TRANSACTION MODAL ── */
@@ -585,7 +773,6 @@
 
   .form-input::placeholder { color: var(--text-sub); }
 
-  /* ── Line items builder ── */
   .items-section-label {
     font-size: 11px;
     font-weight: 700;
@@ -709,7 +896,6 @@
   .btn-submit:hover { background: #7c3aed; box-shadow: 0 4px 16px rgba(107,33,168,0.4); transform: translateY(-1px); }
   .btn-submit:active { transform: translateY(0); }
 
-  /* column header row for line items */
   .line-items-header {
     display: grid;
     grid-template-columns: 1fr 70px 80px 28px;
@@ -725,7 +911,6 @@
     color: var(--text-sub);
   }
 
-  /* ── Autocomplete ── */
   .autocomplete-wrap {
     position: relative;
     flex: 1;
@@ -795,6 +980,28 @@
       </div>
       <button class="modal-close" id="modalClose">✕</button>
     </div>
+
+    <!-- Voided notice bar (visible only when voided) -->
+    <div class="modal-voided-overlay" id="modalVoidedOverlay">
+      <div class="modal-voided-icon">⊘</div>
+      <div class="modal-voided-text">
+        This transaction has been voided
+        <span>It is kept for audit purposes but is no longer considered active.</span>
+      </div>
+    </div>
+
+    <!-- Void confirmation banner -->
+    <div class="void-confirm-banner" id="voidConfirmBanner">
+      <div class="void-confirm-text">
+        Void this transaction?
+        <span>This will mark it as voided. This action is irreversible.</span>
+      </div>
+      <div class="void-confirm-actions">
+        <button class="btn-cancel-void" id="btnCancelVoid">Cancel</button>
+        <button class="btn-confirm-void" id="btnConfirmVoid">Yes, Void It</button>
+      </div>
+    </div>
+
     <div class="modal-meta" id="modalMeta"></div>
     <div class="modal-table-wrap">
       <table class="modal-table">
@@ -811,8 +1018,17 @@
       </table>
     </div>
     <div class="modal-footer">
-      <span class="modal-total-label">Total Amount:</span>
-      <span class="modal-total-value" id="modalTotal">₱0.00</span>
+      <div class="modal-footer-left">
+        <button class="btn-void" id="btnVoid" title="Void this transaction">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          Void Transaction
+        </button>
+
+      </div>
+      <div class="modal-footer-right">
+        <span class="modal-total-label">Total Amount:</span>
+        <span class="modal-total-value" id="modalTotal">₱0.00</span>
+      </div>
     </div>
   </div>
 </div>
@@ -902,8 +1118,6 @@
   </div>
 
   <div class="nav-bottom">
-
-  <div class="nav-bottom">
     <div class="nav-logout">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -943,6 +1157,7 @@
             <th data-col="user">User <span class="sort-icon">↕</span></th>
             <th data-col="timestamp">Timestamp <span class="sort-icon">↕</span></th>
             <th data-col="total">Total Amount <span class="sort-icon">↕</span></th>
+            <th data-col="status">Status <span class="sort-icon">↕</span></th>
           </tr>
         </thead>
         <tbody id="txTable"></tbody>
@@ -1065,6 +1280,7 @@
   const PER_PAGE = 15;
   let sortCol = 'id';
   let sortDir = 1;
+  let activeModalId = null;
 
   const storedName = localStorage.getItem('inbentary_username');
   if (storedName) document.getElementById('username').textContent = storedName;
@@ -1073,12 +1289,22 @@
   function getFiltered() {
     const q = document.getElementById('searchInput').value.toLowerCase();
     return transactions
-      .filter(t => !q || t.user.toLowerCase().includes(q) || t.timestamp.toLowerCase().includes(q) || String(t.id).includes(q))
+      .filter(t => !q || t.user.toLowerCase().includes(q) || t.timestamp.toLowerCase().includes(q) || String(t.id).includes(q) || t.status.toLowerCase().includes(q))
       .sort((a, b) => {
         let av = a[sortCol], bv = b[sortCol];
         if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
         return av < bv ? -sortDir : av > bv ? sortDir : 0;
       });
+  }
+
+  function statusBadge(status) {
+    const map = {
+      'Normal':  { cls: 'badge-normal',  dot: '●', label: 'Normal' },
+      'Voided':  { cls: 'badge-voided',  dot: '⊘', label: 'Voided' },
+      'Flagged': { cls: 'badge-flagged', dot: '⚑', label: 'Flagged' },
+    };
+    const s = map[status] || map['Normal'];
+    return `<span class="status-badge ${s.cls}">${s.dot} ${s.label}</span>`;
   }
 
   function render() {
@@ -1096,11 +1322,12 @@
       empty.style.display = 'block';
     } else {
       empty.style.display = 'none';
-      tbody.innerHTML = slice.map(t => `<tr data-id="${t.id}">
+      tbody.innerHTML = slice.map(t => `<tr data-id="${t.id}" class="${t.status === 'Voided' ? 'voided-row' : ''}">
         <td>${t.id}</td>
         <td style="font-weight:600">${t.user}</td>
         <td style="color:var(--text-sub);font-size:11.5px">${t.timestamp}</td>
-        <td>₱${t.total.toFixed(2)}</td>
+        <td style="${t.status === 'Voided' ? 'color:var(--text-sub);' : ''}">₱${t.total.toFixed(2)}</td>
+        <td>${statusBadge(t.status)}</td>
       </tr>`).join('');
 
       tbody.querySelectorAll('tr').forEach(row => {
@@ -1158,6 +1385,7 @@
   function openModal(id) {
     const tx = transactions.find(t => t.id === id);
     if (!tx) return;
+    activeModalId = id;
 
     document.getElementById('modalTitle').textContent = `Transaction Details : ID ${tx.id}`;
 
@@ -1165,7 +1393,17 @@
     statusEl.textContent = `Status: ${tx.status}`;
     statusEl.className = 'modal-status status-' + tx.status.toLowerCase();
 
-    // Total item count (sum of all amounts)
+    // Voided notice bar
+    const voidedOverlay = document.getElementById('modalVoidedOverlay');
+    voidedOverlay.classList.toggle('visible', tx.status === 'Voided');
+
+    // Void button visibility — hide if already voided
+    const btnVoid = document.getElementById('btnVoid');
+    btnVoid.style.display = tx.status === 'Voided' ? 'none' : 'flex';
+
+    // Hide confirm banner when opening
+    document.getElementById('voidConfirmBanner').classList.remove('visible');
+
     const totalItems = tx.items.reduce((sum, item) => sum + item.amount, 0);
 
     document.getElementById('modalMeta').innerHTML = `
@@ -1203,12 +1441,36 @@
   function closeModal() {
     document.getElementById('modalOverlay').classList.remove('open');
     document.body.style.overflow = '';
+    document.getElementById('voidConfirmBanner').classList.remove('visible');
+    activeModalId = null;
   }
 
   document.getElementById('modalClose').addEventListener('click', closeModal);
   document.getElementById('modalOverlay').addEventListener('click', e => {
     if (e.target === document.getElementById('modalOverlay')) closeModal();
   });
+
+  /* ── Void logic ── */
+  document.getElementById('btnVoid').addEventListener('click', () => {
+    document.getElementById('voidConfirmBanner').classList.add('visible');
+  });
+
+  document.getElementById('btnCancelVoid').addEventListener('click', () => {
+    document.getElementById('voidConfirmBanner').classList.remove('visible');
+  });
+
+  document.getElementById('btnConfirmVoid').addEventListener('click', () => {
+    if (activeModalId === null) return;
+    const tx = transactions.find(t => t.id === activeModalId);
+    if (!tx) return;
+    tx.status = 'Voided';
+    render();
+    // Re-open modal to reflect new state
+    document.getElementById('voidConfirmBanner').classList.remove('visible');
+    openModal(activeModalId);
+  });
+
+
 
   /* ── Log Transaction Modal ── */
   let lineItemCounter = 0;
@@ -1285,7 +1547,6 @@
     });
 
     nameInput.addEventListener('focus', () => showDropdown(nameInput.value));
-
     nameInput.addEventListener('blur', () => setTimeout(hideDropdown, 120));
 
     nameInput.addEventListener('keydown', e => {
@@ -1383,6 +1644,10 @@
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (document.getElementById('voidConfirmBanner').classList.contains('visible')) {
+        document.getElementById('voidConfirmBanner').classList.remove('visible');
+        return;
+      }
       closeModal();
       closeLogModal();
     }
