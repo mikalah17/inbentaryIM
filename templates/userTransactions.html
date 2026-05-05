@@ -63,7 +63,7 @@
   }
 
   .nav-brand-name span {
-    color: #6b21a8;
+    color: #9b4de0;
     text-shadow: 0 0 10px rgba(107,33,168,0.9), 0 0 22px rgba(107,33,168,0.5);
   }
 
@@ -194,6 +194,7 @@
   }
 
   .btn-log:active { transform: translateY(0); }
+  .btn-log:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
   .card {
     background: var(--card-bg);
@@ -257,17 +258,6 @@
     cursor: pointer;
   }
 
-  tbody tr.voided-row {
-    opacity: 0.6;
-  }
-
-  tbody tr.voided-row td {
-    text-decoration: line-through;
-    text-decoration-color: rgba(220,38,38,0.4);
-  }
-
-  tbody tr.voided-row td:last-child { text-decoration: none; }
-
   tbody tr:last-child { border-bottom: none; }
   tbody tr:hover { background: rgba(107,33,168,0.05); }
   tbody tr:hover td:first-child { color: var(--purple-accent); }
@@ -292,35 +282,17 @@
     transform: translateX(3px);
   }
 
-  /* Status badge in table */
-  .status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
     font-size: 11px;
     font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 6px;
-    white-space: nowrap;
+    letter-spacing: 0.03em;
   }
 
-  .status-badge.badge-normal {
-    color: #15803d;
-    background: rgba(34,197,94,0.1);
-    border: 1px solid rgba(34,197,94,0.22);
-  }
-
-  .status-badge.badge-voided {
-    color: #dc2626;
-    background: rgba(239,68,68,0.09);
-    border: 1px solid rgba(239,68,68,0.22);
-  }
-
-  .status-badge.badge-flagged {
-    color: #b45309;
-    background: rgba(245,158,11,0.1);
-    border: 1px solid rgba(245,158,11,0.22);
-  }
+  .badge-normal { color: #15803d; background: rgba(34,197,94,0.1);  border: 1px solid rgba(34,197,94,0.25); }
+  .badge-voided { color: #dc2626; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.22); }
 
   .card-footer {
     padding: 12px 18px;
@@ -358,28 +330,58 @@
     font-size: 13px;
   }
 
-  /* ── MODAL OVERLAY ── */
+  /* skeleton */
+  .skel {
+    display: inline-block;
+    height: 12px;
+    border-radius: 5px;
+    background: linear-gradient(90deg,rgba(107,33,168,0.07) 25%,rgba(107,33,168,0.14) 50%,rgba(107,33,168,0.07) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.3s infinite;
+  }
+
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+  }
+
+  /* toast */
+  #toastContainer {
+    position: fixed; bottom: 24px; right: 24px;
+    z-index: 9999; display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast {
+    padding: 11px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    animation: toastIn 0.28s cubic-bezier(0.16,1,0.3,1) both;
+    pointer-events: all;
+  }
+
+  .toast.success { background: #16a34a; }
+  .toast.error   { background: #dc2626; }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── MODAL ── */
   .modal-overlay {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     background: rgba(29,10,58,0.45);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     z-index: 500;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
     transition: opacity 0.22s ease;
   }
 
-  .modal-overlay.open {
-    opacity: 1;
-    pointer-events: all;
-  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
 
-  /* ── MODAL BOX ── */
   .modal {
     background: var(--card-bg);
     border-radius: 18px;
@@ -387,52 +389,34 @@
     width: 560px;
     max-width: calc(100vw - 40px);
     max-height: calc(100vh - 60px);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    display: flex; flex-direction: column; overflow: hidden;
     transform: translateY(20px) scale(0.97);
     transition: transform 0.26s cubic-bezier(0.16,1,0.3,1);
   }
 
-  .modal-overlay.open .modal {
-    transform: translateY(0) scale(1);
-  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
 
-  /* ── MODAL HEADER ── */
   .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
     padding: 18px 22px 14px;
     border-bottom: 1px solid var(--table-border);
-    gap: 12px;
-    flex-shrink: 0;
+    gap: 12px; flex-shrink: 0;
   }
 
-  .modal-header-left {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
+  .modal-header-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 
   .modal-title {
     font-family: 'League Spartan', sans-serif;
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--text);
+    font-size: 1rem; font-weight: 800; color: var(--text);
     letter-spacing: -0.01em;
     border: 1.5px solid rgba(107,33,168,0.2);
-    border-radius: 8px;
-    padding: 5px 12px;
+    border-radius: 8px; padding: 5px 12px;
     background: rgba(107,33,168,0.04);
   }
 
   .modal-status {
-    font-size: 12px;
-    font-weight: 700;
-    padding: 5px 13px;
-    border-radius: 8px;
+    font-size: 12px; font-weight: 700;
+    padding: 5px 13px; border-radius: 8px;
     border: 1.5px solid rgba(107,33,168,0.2);
     color: var(--purple-accent);
     background: rgba(107,33,168,0.06);
@@ -440,411 +424,156 @@
 
   .modal-status.status-normal { color: #15803d; background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.25); }
   .modal-status.status-voided { color: #dc2626; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); }
-  .modal-status.status-flagged { color: #dc2626; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); }
 
   .modal-close {
-    width: 32px; height: 32px;
-    border-radius: 8px;
+    width: 32px; height: 32px; border-radius: 8px;
     border: 1.5px solid rgba(107,33,168,0.15);
-    background: transparent;
-    color: var(--text-sub);
-    font-size: 16px;
-    cursor: pointer;
+    background: transparent; color: var(--text-sub);
+    font-size: 16px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     transition: background 0.2s, color 0.2s, border-color 0.2s;
-    flex-shrink: 0;
-    line-height: 1;
+    flex-shrink: 0; line-height: 1;
   }
 
-  .modal-close:hover {
-    background: rgba(239,68,68,0.08);
-    border-color: rgba(239,68,68,0.3);
-    color: #dc2626;
-  }
+  .modal-close:hover { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); color: #dc2626; }
 
-  /* ── MODAL META ── */
   .modal-meta {
-    display: flex;
-    gap: 24px;
+    display: flex; gap: 24px;
     padding: 12px 22px;
     background: rgba(107,33,168,0.025);
     border-bottom: 1px solid var(--table-border);
-    flex-shrink: 0;
-    flex-wrap: wrap;
+    flex-shrink: 0; flex-wrap: wrap;
   }
 
-  .modal-meta-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
+  .modal-meta-item { display: flex; flex-direction: column; gap: 2px; }
 
   .modal-meta-label {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
     color: var(--text-sub);
   }
 
-  .modal-meta-value {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--text);
-  }
+  .modal-meta-value { font-size: 12.5px; font-weight: 600; color: var(--text); }
 
-  /* ── MODAL TABLE ── */
-  .modal-table-wrap {
-    overflow-y: auto;
-    flex: 1;
-    max-height: 340px;
-  }
-
+  .modal-table-wrap { overflow-y: auto; flex: 1; max-height: 340px; }
   .modal-table-wrap::-webkit-scrollbar { width: 5px; }
-  .modal-table-wrap::-webkit-scrollbar-track { background: transparent; }
   .modal-table-wrap::-webkit-scrollbar-thumb { background: rgba(107,33,168,0.18); border-radius: 99px; }
 
-  .modal-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
+  .modal-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 
   .modal-table thead th {
-    padding: 10px 22px;
-    text-align: left;
-    font-size: 10.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-sub);
-    background: rgba(107,33,168,0.03);
+    padding: 10px 22px; text-align: left;
+    font-size: 10.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-sub); background: rgba(107,33,168,0.03);
     border-bottom: 1px solid var(--table-border);
-    white-space: nowrap;
-    cursor: default;
-    user-select: none;
-    position: sticky;
-    top: 0;
-    z-index: 1;
+    white-space: nowrap; cursor: default; user-select: none;
+    position: sticky; top: 0; z-index: 1;
   }
 
   .modal-table thead th:hover { color: var(--text-sub); }
 
   .modal-table tbody tr {
     border-bottom: 1px solid var(--table-border);
-    transition: background 0.12s;
-    cursor: default;
+    transition: background 0.12s; cursor: default;
   }
 
   .modal-table tbody tr:last-child { border-bottom: none; }
   .modal-table tbody tr:hover { background: rgba(107,33,168,0.025); }
   .modal-table tbody tr:hover td:last-child::after { content: none; }
-  .modal-table tbody td {
-    padding: 10px 22px;
-    color: var(--text);
-    font-size: 13px;
-  }
+  .modal-table tbody td { padding: 10px 22px; color: var(--text); font-size: 13px; }
 
-  /* ── MODAL FOOTER ── */
   .modal-footer {
     padding: 14px 22px;
     border-top: 1px solid var(--table-border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 12px; flex-shrink: 0;
     background: rgba(107,33,168,0.02);
   }
 
-  .modal-footer-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .modal-footer-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .modal-total-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-sub);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
+  .modal-total-label { font-size: 12px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.05em; }
 
   .modal-total-value {
     font-family: 'League Spartan', sans-serif;
-    font-size: 1.3rem;
-    font-weight: 800;
-    color: var(--purple-accent);
-    letter-spacing: -0.01em;
+    font-size: 1.3rem; font-weight: 800;
+    color: var(--purple-accent); letter-spacing: -0.01em;
   }
 
-  /* ── Void / Restore Buttons ── */
-  .btn-void {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 16px;
-    border: 1.5px solid rgba(239,68,68,0.3);
-    border-radius: 9px;
-    background: rgba(239,68,68,0.06);
-    color: #dc2626;
-    font-family: 'Manrope', sans-serif;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s, transform 0.15s;
-    white-space: nowrap;
-  }
-
-  .btn-void:hover {
-    background: rgba(239,68,68,0.12);
-    border-color: rgba(239,68,68,0.5);
-    transform: translateY(-1px);
-  }
-
-  .btn-void:active { transform: translateY(0); }
-
-
-
-  /* ── Void Confirm Banner ── */
-  .void-confirm-banner {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 22px;
-    background: rgba(239,68,68,0.07);
-    border-top: 1px solid rgba(239,68,68,0.18);
-    border-bottom: 1px solid rgba(239,68,68,0.18);
-    flex-shrink: 0;
-    animation: fadeUp 0.18s ease both;
-  }
-
-  .void-confirm-banner.visible {
-    display: flex;
-  }
-
-  .void-confirm-text {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #dc2626;
-  }
-
-  .void-confirm-text span {
-    font-weight: 400;
-    color: var(--text-sub);
-    display: block;
-    font-size: 11.5px;
-    margin-top: 1px;
-  }
-
-  .void-confirm-actions {
-    display: flex;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  .btn-confirm-void {
-    padding: 7px 15px;
-    border: none;
-    border-radius: 8px;
-    background: #dc2626;
-    color: #fff;
-    font-family: 'Manrope', sans-serif;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-
-  .btn-confirm-void:hover { background: #b91c1c; }
-
-  .btn-cancel-void {
-    padding: 7px 15px;
-    border: 1.5px solid rgba(107,33,168,0.15);
-    border-radius: 8px;
-    background: transparent;
-    color: var(--text-sub);
-    font-family: 'Manrope', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s;
-  }
-
-  .btn-cancel-void:hover { background: rgba(107,33,168,0.05); color: var(--text); }
-
-  /* voided overlay on modal table */
-  .modal-voided-overlay {
-    display: none;
-    padding: 18px 22px;
-    background: rgba(239,68,68,0.04);
-    border-bottom: 1px solid rgba(239,68,68,0.12);
-    flex-shrink: 0;
-  }
-
-  .modal-voided-overlay.visible {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .modal-voided-icon {
-    width: 30px; height: 30px;
-    border-radius: 50%;
-    background: rgba(239,68,68,0.12);
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    font-size: 14px;
-    color: #dc2626;
-  }
-
-  .modal-voided-text {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #dc2626;
-  }
-
-  .modal-voided-text span {
-    font-weight: 400;
-    color: var(--text-sub);
-    font-size: 11.5px;
-    display: block;
-    margin-top: 1px;
-  }
-
-  /* ── LOG TRANSACTION MODAL ── */
-  .log-modal {
-    width: 480px;
-  }
+  /* ── LOG MODAL ── */
+  .log-modal { width: 480px; }
 
   .log-form {
     padding: 20px 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    display: flex; flex-direction: column; gap: 14px;
     overflow-y: auto;
     max-height: calc(100vh - 200px);
   }
 
   .log-form::-webkit-scrollbar { width: 5px; }
-  .log-form::-webkit-scrollbar-track { background: transparent; }
   .log-form::-webkit-scrollbar-thumb { background: rgba(107,33,168,0.18); border-radius: 99px; }
 
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+  .items-section-label {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-sub); margin-bottom: 2px;
   }
 
-  .form-label {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-sub);
+  .line-items-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .line-item-row {
+    display: grid;
+    grid-template-columns: 1fr 70px auto 28px;
+    gap: 6px; align-items: center;
+    animation: fadeUp 0.2s ease both;
   }
 
-  .form-input, .form-select {
+  .line-item-row .form-input { font-size: 12.5px; padding: 8px 11px; }
+
+  .form-input {
     border: 1.5px solid rgba(107,33,168,0.15);
-    border-radius: 9px;
-    padding: 9px 13px;
+    border-radius: 9px; padding: 9px 13px;
     font-family: 'Manrope', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text);
-    background: var(--bg);
+    font-size: 13px; font-weight: 500;
+    color: var(--text); background: var(--bg);
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s; width: 100%;
   }
 
-  .form-input:focus, .form-select:focus {
+  .form-input:focus {
     border-color: var(--purple-accent);
     box-shadow: 0 0 0 3px rgba(107,33,168,0.1);
   }
 
   .form-input::placeholder { color: var(--text-sub); }
 
-  .items-section-label {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-sub);
-    margin-bottom: 2px;
-  }
-
-  .line-items-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .line-item-row {
-    display: grid;
-    grid-template-columns: 1fr 70px auto 28px;
-    gap: 6px;
-    align-items: center;
-    animation: fadeUp 0.2s ease both;
-  }
-
-  .line-item-row .form-input { font-size: 12.5px; padding: 8px 11px; }
-
   .btn-remove-item {
-    width: 28px; height: 28px;
-    border-radius: 7px;
+    width: 28px; height: 28px; border-radius: 7px;
     border: 1.5px solid rgba(239,68,68,0.2);
     background: rgba(239,68,68,0.05);
-    color: rgba(220,38,38,0.6);
-    font-size: 14px;
+    color: rgba(220,38,38,0.6); font-size: 14px;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     transition: background 0.2s, color 0.2s, border-color 0.2s;
-    flex-shrink: 0;
-    line-height: 1;
+    flex-shrink: 0; line-height: 1;
   }
 
-  .btn-remove-item:hover {
-    background: rgba(239,68,68,0.1);
-    border-color: rgba(239,68,68,0.4);
-    color: #dc2626;
-  }
+  .btn-remove-item:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.4); color: #dc2626; }
 
   .btn-add-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    display: flex; align-items: center; gap: 6px;
     padding: 8px 14px;
     border: 1.5px dashed rgba(107,33,168,0.25);
-    border-radius: 9px;
-    background: transparent;
+    border-radius: 9px; background: transparent;
     color: var(--purple-accent);
-    font-family: 'Manrope', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
-    width: 100%;
-    justify-content: center;
+    font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s, border-color 0.2s;
+    width: 100%; justify-content: center;
   }
 
-  .btn-add-item:hover {
-    background: rgba(107,33,168,0.05);
-    border-color: rgba(107,33,168,0.45);
-  }
+  .btn-add-item:hover { background: rgba(107,33,168,0.05); border-color: rgba(107,33,168,0.45); }
 
   .log-total-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
     padding: 10px 14px;
     background: rgba(107,33,168,0.04);
     border: 1px solid rgba(107,33,168,0.1);
@@ -857,160 +586,104 @@
   .log-form-footer {
     padding: 14px 22px;
     border-top: 1px solid var(--table-border);
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-    flex-shrink: 0;
-    background: rgba(107,33,168,0.02);
+    display: flex; gap: 10px; justify-content: flex-end;
+    flex-shrink: 0; background: rgba(107,33,168,0.02);
   }
 
   .btn-cancel {
     padding: 9px 18px;
     border: 1.5px solid rgba(107,33,168,0.18);
-    border-radius: 9px;
-    background: transparent;
+    border-radius: 9px; background: transparent;
     color: var(--text-sub);
-    font-family: 'Manrope', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+    font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s, color 0.2s;
   }
 
   .btn-cancel:hover { background: rgba(107,33,168,0.05); color: var(--text); }
 
   .btn-submit {
-    padding: 9px 22px;
-    border: none;
-    border-radius: 9px;
-    background: var(--purple-accent);
-    color: #fff;
-    font-family: 'Manrope', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+    padding: 9px 22px; border: none; border-radius: 9px;
+    background: var(--purple-accent); color: #fff;
+    font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
     box-shadow: 0 2px 10px rgba(107,33,168,0.25);
   }
 
   .btn-submit:hover { background: #7c3aed; box-shadow: 0 4px 16px rgba(107,33,168,0.4); transform: translateY(-1px); }
   .btn-submit:active { transform: translateY(0); }
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
   .line-items-header {
     display: grid;
     grid-template-columns: 1fr 70px 80px 28px;
-    gap: 6px;
-    padding: 0 2px;
+    gap: 6px; padding: 0 2px;
   }
 
   .line-items-header span {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
     color: var(--text-sub);
   }
 
-  .autocomplete-wrap {
-    position: relative;
-    flex: 1;
-  }
+  /* autocomplete */
+  .autocomplete-wrap { position: relative; flex: 1; }
 
   .autocomplete-dropdown {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0; right: 0;
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0;
     background: var(--card-bg);
     border: 1.5px solid rgba(107,33,168,0.2);
     border-radius: 9px;
     box-shadow: 0 8px 24px rgba(45,16,80,0.12);
-    z-index: 200;
-    overflow: hidden;
-    max-height: 180px;
-    overflow-y: auto;
+    z-index: 200; overflow: hidden;
+    max-height: 180px; overflow-y: auto;
   }
 
   .autocomplete-dropdown::-webkit-scrollbar { width: 4px; }
   .autocomplete-dropdown::-webkit-scrollbar-thumb { background: rgba(107,33,168,0.2); border-radius: 99px; }
 
   .autocomplete-option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 9px 13px;
-    cursor: pointer;
-    font-size: 12.5px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 13px; cursor: pointer; font-size: 12.5px;
     transition: background 0.12s;
     border-bottom: 1px solid rgba(107,33,168,0.06);
   }
 
   .autocomplete-option:last-child { border-bottom: none; }
   .autocomplete-option:hover, .autocomplete-option.highlighted { background: rgba(107,33,168,0.07); }
-
   .autocomplete-option-name { font-weight: 600; color: var(--text); }
+  .autocomplete-option-stock { font-size: 10.5px; color: #dc2626; margin-left: 5px; }
   .autocomplete-option-price { font-size: 11.5px; color: var(--purple-accent); font-weight: 700; }
-
-  .autocomplete-empty {
-    padding: 10px 13px;
-    font-size: 12px;
-    color: var(--text-sub);
-    text-align: center;
-  }
+  .autocomplete-empty { padding: 10px 13px; font-size: 12px; color: var(--text-sub); text-align: center; }
 
   .item-price-display {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--purple-accent);
-    padding: 8px 4px;
-    min-width: 70px;
-    text-align: right;
-    white-space: nowrap;
+    font-size: 12.5px; font-weight: 700; color: var(--purple-accent);
+    padding: 8px 4px; min-width: 70px; text-align: right; white-space: nowrap;
   }
 </style>
 </head>
 <body>
 
+<div id="toastContainer"></div>
+
 <!-- VIEW TRANSACTION MODAL -->
 <div class="modal-overlay" id="modalOverlay">
-  <div class="modal" id="modal">
+  <div class="modal">
     <div class="modal-header">
       <div class="modal-header-left">
-        <div class="modal-title" id="modalTitle">Transaction Details : ID 1</div>
+        <div class="modal-title" id="modalTitle">Transaction Details</div>
         <div class="modal-status status-normal" id="modalStatus">Status: Normal</div>
       </div>
       <button class="modal-close" id="modalClose">✕</button>
     </div>
-
-    <!-- Voided notice bar (visible only when voided) -->
-    <div class="modal-voided-overlay" id="modalVoidedOverlay">
-      <div class="modal-voided-icon">⊘</div>
-      <div class="modal-voided-text">
-        This transaction has been voided
-        <span>It is kept for audit purposes but is no longer considered active.</span>
-      </div>
-    </div>
-
-    <!-- Void confirmation banner -->
-    <div class="void-confirm-banner" id="voidConfirmBanner">
-      <div class="void-confirm-text">
-        Void this transaction?
-        <span>This will mark it as voided. This action is irreversible.</span>
-      </div>
-      <div class="void-confirm-actions">
-        <button class="btn-cancel-void" id="btnCancelVoid">Cancel</button>
-        <button class="btn-confirm-void" id="btnConfirmVoid">Yes, Void It</button>
-      </div>
-    </div>
-
     <div class="modal-meta" id="modalMeta"></div>
     <div class="modal-table-wrap">
       <table class="modal-table">
         <thead>
           <tr>
             <th>ID</th>
-            <th>Items Sold</th>
-            <th>Amount</th>
-            <th>Ind Price</th>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
             <th>Subtotal</th>
           </tr>
         </thead>
@@ -1018,24 +691,15 @@
       </table>
     </div>
     <div class="modal-footer">
-      <div class="modal-footer-left">
-        <button class="btn-void" id="btnVoid" title="Void this transaction">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-          Void Transaction
-        </button>
-
-      </div>
-      <div class="modal-footer-right">
-        <span class="modal-total-label">Total Amount:</span>
-        <span class="modal-total-value" id="modalTotal">₱0.00</span>
-      </div>
+      <span class="modal-total-label">Total Amount:</span>
+      <span class="modal-total-value" id="modalTotal">₱0.00</span>
     </div>
   </div>
 </div>
 
 <!-- LOG TRANSACTION MODAL -->
 <div class="modal-overlay" id="logModalOverlay">
-  <div class="modal log-modal" id="logModal">
+  <div class="modal log-modal">
     <div class="modal-header">
       <div class="modal-header-left">
         <div class="modal-title">Log New Transaction</div>
@@ -1074,64 +738,53 @@
 
 <nav class="sidenav">
   <div class="nav-brand">
-    <img src="../inbentaryiconinverse.png" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
+    <img src="{{ url_for('static', filename='inbentaryiconinverse2.png') }}" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
     <div class="nav-brand-name">in<span>BENTA</span>ry</div>
   </div>
 
   <div class="nav-links">
-    <a class="nav-item" href="admindashboard.html">
+    <a class="nav-item" href="userDashboard.html">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
         <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
       </svg>
       Dashboard
     </a>
-    <a class="nav-item" href="adminProducts.html">
+    <a class="nav-item" href="userProducts.html">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
       </svg>
       Products
     </a>
-    <a class="nav-item active" href="adminTransactions.html">
+    <a class="nav-item active" href="userTransactions.html">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
       </svg>
       Log Transactions
     </a>
-    <a class="nav-item" href="adminReport.html">
+    <a class="nav-item" href="userReport.html">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
         <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
       </svg>
       Report and Analytics
     </a>
-    <a class="nav-item" href="adminAudit.html">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-        <polyline points="14 2 14 8 20 8"/>
-        <line x1="16" y1="13" x2="8" y2="13"/>
-        <line x1="16" y1="17" x2="8" y2="17"/>
-        <polyline points="10 9 9 9 8 9"/>
-      </svg>
-      Audit
-    </a>
   </div>
 
   <div class="nav-bottom">
-    <div class="nav-logout">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-      </svg>
-      Log out
-    </div>
+    <div class="nav-logout" onclick="handleLogout()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </svg>
+  Log out
+</div>
   </div>
 </nav>
 
 <main class="main">
-
   <div class="topbar">
-    <h1 class="greeting">Hello, <span id="username">Rio</span>!</h1>
+    <h1 class="greeting">Transactions</h1>
     <div class="topbar-right">
       <div class="search-bar">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b6b8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1169,142 +822,89 @@
       <div class="pagination" id="pagination"></div>
     </div>
   </div>
-
 </main>
 
 <script>
-  /* ── Product catalog ── */
-  const PRODUCTS = [
-    { name: 'Piyaya',           price: 63.00 },
-    { name: 'Basi (500ml)',     price: 120.00 },
-    { name: 'Basi (1L)',        price: 220.00 },
-    { name: 'Barquillos',       price: 45.00 },
-    { name: 'Frozen Bangus',    price: 95.00 },
-    { name: 'Frozen Tilapia',   price: 70.00 },
-    { name: 'Canned Sardines',  price: 28.00 },
-    { name: 'Canned Tuna',      price: 38.00 },
-    { name: 'Longganisa',       price: 85.00 },
-    { name: 'Dinuguan',         price: 55.00 },
-    { name: 'Buko Juice',       price: 35.00 },
-    { name: 'Empanada',         price: 15.00 },
-    { name: 'Tupig',            price: 20.00 },
-    { name: 'Tinapay',          price: 10.00 },
-    { name: 'Salabat',          price: 25.00 },
-  ];
-
-  /* ── Transaction data ── */
-  const transactions = [
-    {
-      id: 1, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 23:58:00 GMT', total: 63.00, status: 'Normal',
-      items: [{ id: 12, name: 'Piyaya', amount: 1, price: 63.00 }]
-    },
-    {
-      id: 2, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 22:14:00 GMT', total: 120.00, status: 'Normal',
-      items: [{ id: 13, name: 'Basi (500ml)', amount: 1, price: 120.00 }]
-    },
-    {
-      id: 3, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 20:05:00 GMT', total: 45.00, status: 'Normal',
-      items: [{ id: 14, name: 'Barquillos', amount: 1, price: 45.00 }]
-    },
-    {
-      id: 4, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 18:30:00 GMT', total: 95.00, status: 'Normal',
-      items: [{ id: 15, name: 'Frozen Bangus', amount: 1, price: 95.00 }]
-    },
-    {
-      id: 5, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 16:47:00 GMT', total: 28.00, status: 'Normal',
-      items: [{ id: 16, name: 'Canned Sardines', amount: 1, price: 28.00 }]
-    },
-    {
-      id: 6, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 15:20:00 GMT', total: 220.00, status: 'Normal',
-      items: [{ id: 17, name: 'Basi (1L)', amount: 1, price: 220.00 }]
-    },
-    {
-      id: 7, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 13:55:00 GMT', total: 105.00, status: 'Normal',
-      items: [
-        { id: 18, name: 'Buko Juice', amount: 2, price: 35.00 },
-        { id: 19, name: 'Empanada', amount: 2, price: 15.00 },
-        { id: 20, name: 'Tupig', amount: 1, price: 20.00 },
-      ]
-    },
-    {
-      id: 8, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 12:10:00 GMT', total: 85.00, status: 'Normal',
-      items: [{ id: 21, name: 'Longganisa', amount: 1, price: 85.00 }]
-    },
-    {
-      id: 9, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 10:33:00 GMT', total: 55.00, status: 'Normal',
-      items: [{ id: 22, name: 'Dinuguan', amount: 1, price: 55.00 }]
-    },
-    {
-      id: 10, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 09:01:00 GMT', total: 75.00, status: 'Normal',
-      items: [
-        { id: 23, name: 'Salabat', amount: 2, price: 25.00 },
-        { id: 24, name: 'Tinapay', amount: 2, price: 10.00 },
-        { id: 25, name: 'Tupig', amount: 1, price: 20.00 },
-      ]
-    },
-    {
-      id: 11, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 23:44:00 GMT', total: 10.00, status: 'Normal',
-      items: [{ id: 26, name: 'Tinapay', amount: 1, price: 10.00 }]
-    },
-    {
-      id: 12, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 21:17:00 GMT', total: 38.00, status: 'Normal',
-      items: [{ id: 27, name: 'Canned Tuna', amount: 1, price: 38.00 }]
-    },
-    {
-      id: 13, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 19:05:00 GMT', total: 20.00, status: 'Normal',
-      items: [{ id: 28, name: 'Tupig', amount: 1, price: 20.00 }]
-    },
-    {
-      id: 14, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 17:30:00 GMT', total: 70.00, status: 'Normal',
-      items: [{ id: 29, name: 'Frozen Tilapia', amount: 1, price: 70.00 }]
-    },
-    {
-      id: 15, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 15:48:00 GMT', total: 63.00, status: 'Normal',
-      items: [{ id: 30, name: 'Piyaya', amount: 1, price: 63.00 }]
-    },
-    {
-      id: 16, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 14:02:00 GMT', total: 45.00, status: 'Normal',
-      items: [{ id: 31, name: 'Barquillos', amount: 1, price: 45.00 }]
-    },
-    {
-      id: 17, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 11:20:00 GMT', total: 120.00, status: 'Normal',
-      items: [{ id: 32, name: 'Basi (500ml)', amount: 1, price: 120.00 }]
-    },
-    {
-      id: 18, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 09:55:00 GMT', total: 95.00, status: 'Normal',
-      items: [{ id: 33, name: 'Frozen Bangus', amount: 1, price: 95.00 }]
-    },
-  ];
-
+  /* ── State ── */
+  let transactions = [];
+  let products = [];
   let currentPage = 1;
   const PER_PAGE = 15;
   let sortCol = 'id';
-  let sortDir = 1;
-  let activeModalId = null;
+  let sortDir = -1; // newest first
 
-  const storedName = localStorage.getItem('inbentary_username');
-  if (storedName) document.getElementById('username').textContent = storedName;
+  /* ── Toast ── */
+  function toast(msg, type = 'success') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+
+
+  /* ─────────────────────────────────────────────────────
+     LOAD PRODUCTS  GET /api/products
+     Expects: [{ product_id, product_name, price, stock_quantity, ... }, ...]
+  ───────────────────────────────────────────────────── */
+  async function loadProducts() {
+    try {
+      const res = await fetch('/api/products');
+      if (!res.ok) throw new Error();
+      products = await res.json();
+    } catch {
+      toast('Could not load product list.', 'error');
+    }
+  }
+
+  /* ─────────────────────────────────────────────────────
+     LOAD TRANSACTIONS  GET /api/transactions
+     Expects the shape your transactions.py already returns:
+     [{ id, user, timestamp, total, status, items:[{id,name,amount,price}] }, ...]
+  ───────────────────────────────────────────────────── */
+  async function loadTransactions() {
+    const tbody = document.getElementById('txTable');
+    tbody.innerHTML = Array.from({ length: 6 }, () => `
+      <tr>
+        <td><span class="skel" style="width:28px"></span></td>
+        <td><span class="skel" style="width:60px"></span></td>
+        <td><span class="skel" style="width:170px"></span></td>
+        <td><span class="skel" style="width:65px"></span></td>
+        <td><span class="skel" style="width:55px"></span></td>
+      </tr>`).join('');
+
+    try {
+      const res = await fetch('/api/transactions');
+      if (res.status === 401) { window.location.href = 'index.html'; return; }
+      if (!res.ok) throw new Error();
+      transactions = await res.json();
+      currentPage = 1;
+      render();
+    } catch {
+      tbody.innerHTML = '';
+      const empty = document.getElementById('emptyState');
+      empty.style.display = 'block';
+      empty.textContent = 'Failed to load transactions.';
+      toast('Could not load transactions.', 'error');
+    }
+  }
 
   /* ── Table render ── */
   function getFiltered() {
     const q = document.getElementById('searchInput').value.toLowerCase();
     return transactions
-      .filter(t => !q || t.user.toLowerCase().includes(q) || t.timestamp.toLowerCase().includes(q) || String(t.id).includes(q) || t.status.toLowerCase().includes(q))
+      .filter(t => !q ||
+        String(t.id).includes(q) ||
+        (t.user || '').toLowerCase().includes(q) ||
+        (t.timestamp || '').toLowerCase().includes(q) ||
+        (t.status || '').toLowerCase().includes(q)
+      )
       .sort((a, b) => {
         let av = a[sortCol], bv = b[sortCol];
         if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
         return av < bv ? -sortDir : av > bv ? sortDir : 0;
       });
-  }
-
-  function statusBadge(status) {
-    const map = {
-      'Normal':  { cls: 'badge-normal',  dot: '●', label: 'Normal' },
-      'Voided':  { cls: 'badge-voided',  dot: '⊘', label: 'Voided' },
-      'Flagged': { cls: 'badge-flagged', dot: '⚑', label: 'Flagged' },
-    };
-    const s = map[status] || map['Normal'];
-    return `<span class="status-badge ${s.cls}">${s.dot} ${s.label}</span>`;
   }
 
   function render() {
@@ -1320,15 +920,19 @@
     if (slice.length === 0) {
       tbody.innerHTML = '';
       empty.style.display = 'block';
+      empty.textContent = 'No transactions found.';
     } else {
       empty.style.display = 'none';
-      tbody.innerHTML = slice.map(t => `<tr data-id="${t.id}" class="${t.status === 'Voided' ? 'voided-row' : ''}">
-        <td>${t.id}</td>
-        <td style="font-weight:600">${t.user}</td>
-        <td style="color:var(--text-sub);font-size:11.5px">${t.timestamp}</td>
-        <td style="${t.status === 'Voided' ? 'color:var(--text-sub);' : ''}">₱${t.total.toFixed(2)}</td>
-        <td>${statusBadge(t.status)}</td>
-      </tr>`).join('');
+      tbody.innerHTML = slice.map(t => {
+        const sk = (t.status || 'normal').toLowerCase();
+        return `<tr data-id="${t.id}">
+          <td>${t.id}</td>
+          <td style="font-weight:600">${t.user || '—'}</td>
+          <td style="color:var(--text-sub);font-size:11.5px">${t.timestamp}</td>
+          <td>₱${Number(t.total).toFixed(2)}</td>
+          <td><span class="badge badge-${sk}">${t.status}</span></td>
+        </tr>`;
+      }).join('');
 
       tbody.querySelectorAll('tr').forEach(row => {
         row.addEventListener('click', () => openModal(Number(row.dataset.id)));
@@ -1337,12 +941,13 @@
 
     const start = total === 0 ? 0 : (currentPage - 1) * PER_PAGE + 1;
     const end = Math.min(currentPage * PER_PAGE, total);
-    document.getElementById('pageInfo').textContent = `Showing ${start}–${end} of ${total} transactions`;
+    document.getElementById('pageInfo').textContent =
+      `Showing ${start}–${end} of ${total} transactions`;
 
     const pag = document.getElementById('pagination');
     pag.innerHTML = '';
 
-    const addPageBtn = (label, page, disabled, active) => {
+    const addBtn = (label, page, disabled, active) => {
       const b = document.createElement('button');
       b.className = 'page-btn' + (active ? ' active' : '');
       b.textContent = label;
@@ -1351,22 +956,22 @@
       pag.appendChild(b);
     };
 
-    addPageBtn('‹', currentPage - 1, currentPage === 1, false);
+    addBtn('‹', currentPage - 1, currentPage === 1, false);
     for (let i = 1; i <= totalPages; i++) {
       if (totalPages <= 7 || i === 1 || i === totalPages || Math.abs(i - currentPage) <= 1) {
-        addPageBtn(i, i, false, i === currentPage);
+        addBtn(i, i, false, i === currentPage);
       } else if (Math.abs(i - currentPage) === 2) {
         const d = document.createElement('button');
         d.className = 'page-btn'; d.textContent = '…'; d.disabled = true;
         pag.appendChild(d);
       }
     }
-    addPageBtn('›', currentPage + 1, currentPage === totalPages, false);
+    addBtn('›', currentPage + 1, currentPage === totalPages, false);
 
     document.querySelectorAll('thead th[data-col]').forEach(th => {
       th.classList.toggle('sorted', th.dataset.col === sortCol);
       const icon = th.querySelector('.sort-icon');
-      icon.textContent = th.dataset.col === sortCol ? (sortDir === 1 ? '↑' : '↓') : '↕';
+      if (icon) icon.textContent = th.dataset.col === sortCol ? (sortDir === 1 ? '↑' : '↓') : '↕';
     });
   }
 
@@ -1385,31 +990,19 @@
   function openModal(id) {
     const tx = transactions.find(t => t.id === id);
     if (!tx) return;
-    activeModalId = id;
 
     document.getElementById('modalTitle').textContent = `Transaction Details : ID ${tx.id}`;
 
     const statusEl = document.getElementById('modalStatus');
     statusEl.textContent = `Status: ${tx.status}`;
-    statusEl.className = 'modal-status status-' + tx.status.toLowerCase();
+    statusEl.className = 'modal-status status-' + (tx.status || '').toLowerCase();
 
-    // Voided notice bar
-    const voidedOverlay = document.getElementById('modalVoidedOverlay');
-    voidedOverlay.classList.toggle('visible', tx.status === 'Voided');
-
-    // Void button visibility — hide if already voided
-    const btnVoid = document.getElementById('btnVoid');
-    btnVoid.style.display = tx.status === 'Voided' ? 'none' : 'flex';
-
-    // Hide confirm banner when opening
-    document.getElementById('voidConfirmBanner').classList.remove('visible');
-
-    const totalItems = tx.items.reduce((sum, item) => sum + item.amount, 0);
+    const totalItems = (tx.items || []).reduce((s, i) => s + i.amount, 0);
 
     document.getElementById('modalMeta').innerHTML = `
       <div class="modal-meta-item">
         <span class="modal-meta-label">User</span>
-        <span class="modal-meta-value">${tx.user}</span>
+        <span class="modal-meta-value">${tx.user || '—'}</span>
       </div>
       <div class="modal-meta-item">
         <span class="modal-meta-label">Timestamp</span>
@@ -1421,18 +1014,19 @@
       </div>
     `;
 
-    document.getElementById('modalTableBody').innerHTML = tx.items.map(item => {
+    document.getElementById('modalTableBody').innerHTML = (tx.items || []).map(item => {
       const subtotal = item.amount * item.price;
       return `<tr>
         <td>${item.id}</td>
         <td style="font-weight:600">${item.name}</td>
         <td>${item.amount}</td>
-        <td>₱${item.price.toFixed(2)}</td>
+        <td>₱${Number(item.price).toFixed(2)}</td>
         <td style="font-weight:700;color:var(--purple-accent)">₱${subtotal.toFixed(2)}</td>
       </tr>`;
     }).join('');
 
-    document.getElementById('modalTotal').textContent = '₱' + tx.total.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('modalTotal').textContent =
+      '₱' + Number(tx.total).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     document.getElementById('modalOverlay').classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -1441,36 +1035,12 @@
   function closeModal() {
     document.getElementById('modalOverlay').classList.remove('open');
     document.body.style.overflow = '';
-    document.getElementById('voidConfirmBanner').classList.remove('visible');
-    activeModalId = null;
   }
 
   document.getElementById('modalClose').addEventListener('click', closeModal);
   document.getElementById('modalOverlay').addEventListener('click', e => {
-    if (e.target === document.getElementById('modalOverlay')) closeModal();
+    if (e.target === e.currentTarget) closeModal();
   });
-
-  /* ── Void logic ── */
-  document.getElementById('btnVoid').addEventListener('click', () => {
-    document.getElementById('voidConfirmBanner').classList.add('visible');
-  });
-
-  document.getElementById('btnCancelVoid').addEventListener('click', () => {
-    document.getElementById('voidConfirmBanner').classList.remove('visible');
-  });
-
-  document.getElementById('btnConfirmVoid').addEventListener('click', () => {
-    if (activeModalId === null) return;
-    const tx = transactions.find(t => t.id === activeModalId);
-    if (!tx) return;
-    tx.status = 'Voided';
-    render();
-    // Re-open modal to reflect new state
-    document.getElementById('voidConfirmBanner').classList.remove('visible');
-    openModal(activeModalId);
-  });
-
-
 
   /* ── Log Transaction Modal ── */
   let lineItemCounter = 0;
@@ -1481,6 +1051,7 @@
     const row = document.createElement('div');
     row.className = 'line-item-row';
     row.dataset.rowId = rowId;
+    row.dataset.productId = '';
     row.dataset.price = '0';
 
     row.innerHTML = `
@@ -1494,15 +1065,16 @@
     `;
 
     const nameInput = row.querySelector('.item-name');
-    const dropdown = row.querySelector('.autocomplete-dropdown');
+    const dropdown  = row.querySelector('.autocomplete-dropdown');
     let highlightIdx = -1;
 
-    function showDropdown(query) {
+    function getMatches(query) {
       const q = query.toLowerCase();
-      const matches = q
-        ? PRODUCTS.filter(p => p.name.toLowerCase().includes(q))
-        : PRODUCTS;
+      return q ? products.filter(p => p.product_name.toLowerCase().includes(q)) : products;
+    }
 
+    function showDropdown(query) {
+      const matches = getMatches(query);
       dropdown.innerHTML = '';
       highlightIdx = -1;
 
@@ -1512,34 +1084,37 @@
         return;
       }
 
-      matches.forEach((p, i) => {
+      matches.forEach(p => {
         const opt = document.createElement('div');
         opt.className = 'autocomplete-option';
-        opt.innerHTML = `<span class="autocomplete-option-name">${p.name}</span><span class="autocomplete-option-price">₱${p.price.toFixed(2)}</span>`;
-        opt.addEventListener('mousedown', e => {
-          e.preventDefault();
-          selectProduct(p);
-        });
+        const outOfStock = p.stock_quantity <= 0;
+        opt.innerHTML = `
+          <span class="autocomplete-option-name">
+            ${p.product_name}
+            ${outOfStock ? '<span class="autocomplete-option-stock">(out of stock)</span>' : ''}
+          </span>
+          <span class="autocomplete-option-price">₱${Number(p.price).toFixed(2)}</span>`;
+        if (outOfStock) opt.style.opacity = '0.5';
+        opt.addEventListener('mousedown', e => { e.preventDefault(); selectProduct(p); });
         dropdown.appendChild(opt);
       });
 
       dropdown.style.display = 'block';
     }
 
-    function hideDropdown() {
-      dropdown.style.display = 'none';
-      highlightIdx = -1;
-    }
+    function hideDropdown() { dropdown.style.display = 'none'; highlightIdx = -1; }
 
     function selectProduct(p) {
-      nameInput.value = p.name;
-      row.dataset.price = p.price;
-      row.querySelector('.item-price-display').textContent = '₱' + p.price.toFixed(2);
+      nameInput.value        = p.product_name;
+      row.dataset.productId  = p.product_id;
+      row.dataset.price      = p.price;
+      row.querySelector('.item-price-display').textContent = '₱' + Number(p.price).toFixed(2);
       hideDropdown();
       updateRunningTotal();
     }
 
     nameInput.addEventListener('input', () => {
+      row.dataset.productId = '';
       row.dataset.price = '0';
       row.querySelector('.item-price-display').textContent = '—';
       showDropdown(nameInput.value);
@@ -1547,7 +1122,7 @@
     });
 
     nameInput.addEventListener('focus', () => showDropdown(nameInput.value));
-    nameInput.addEventListener('blur', () => setTimeout(hideDropdown, 120));
+    nameInput.addEventListener('blur',  () => setTimeout(hideDropdown, 120));
 
     nameInput.addEventListener('keydown', e => {
       const opts = dropdown.querySelectorAll('.autocomplete-option');
@@ -1562,8 +1137,8 @@
         opts.forEach((o, i) => o.classList.toggle('highlighted', i === highlightIdx));
       } else if (e.key === 'Enter' && highlightIdx >= 0) {
         e.preventDefault();
-        const match = PRODUCTS.filter(p => p.name.toLowerCase().includes(nameInput.value.toLowerCase()));
-        if (match[highlightIdx]) selectProduct(match[highlightIdx]);
+        const m = getMatches(nameInput.value);
+        if (m[highlightIdx]) selectProduct(m[highlightIdx]);
       } else if (e.key === 'Escape') {
         hideDropdown();
       }
@@ -1583,11 +1158,12 @@
   function updateRunningTotal() {
     let total = 0;
     document.querySelectorAll('#lineItemsList .line-item-row').forEach(row => {
-      const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+      const qty   = parseFloat(row.querySelector('.item-qty').value) || 0;
       const price = parseFloat(row.dataset.price) || 0;
       total += qty * price;
     });
-    document.getElementById('logRunningTotal').textContent = '₱' + total.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('logRunningTotal').textContent =
+      '₱' + total.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   function openLogModal() {
@@ -1608,52 +1184,76 @@
   document.getElementById('logModalClose').addEventListener('click', closeLogModal);
   document.getElementById('logCancelBtn').addEventListener('click', closeLogModal);
   document.getElementById('logModalOverlay').addEventListener('click', e => {
-    if (e.target === document.getElementById('logModalOverlay')) closeLogModal();
+    if (e.target === e.currentTarget) closeLogModal();
   });
   document.getElementById('btnAddItem').addEventListener('click', addLineItem);
 
-  document.getElementById('logSubmitBtn').addEventListener('click', () => {
-    const user = localStorage.getItem('inbentary_username') || 'Rio';
+  /* ─────────────────────────────────────────────────────
+     SUBMIT TRANSACTION  POST /api/transactions
+     Sends: { items: [{ product_id, quantity }, ...] }
+  ───────────────────────────────────────────────────── */
+  document.getElementById('logSubmitBtn').addEventListener('click', async () => {
     const rows = document.querySelectorAll('#lineItemsList .line-item-row');
     const items = [];
     let valid = true;
 
     rows.forEach(row => {
-      const name = row.querySelector('.item-name').value.trim();
-      const qty = parseInt(row.querySelector('.item-qty').value) || 0;
-      const price = parseFloat(row.dataset.price) || 0;
-      if (!name || qty <= 0 || price === 0) { valid = false; return; }
-      items.push({ id: Date.now() + Math.random(), name, amount: qty, price });
+      const productId = row.dataset.productId;
+      const qty       = parseInt(row.querySelector('.item-qty').value) || 0;
+      if (!productId || qty <= 0) { valid = false; return; }
+      items.push({ product_id: parseInt(productId), quantity: qty });
     });
 
     if (!valid || items.length === 0) {
-      alert('Please select a product from the list for each item before saving.');
+      toast('Select a product from the list for each item.', 'error');
       return;
     }
 
-    const total = items.reduce((s, i) => s + i.amount * i.price, 0);
-    const newId = transactions.length > 0 ? Math.max(...transactions.map(t => t.id)) + 1 : 1;
-    const now = new Date().toUTCString();
+    const btn = document.getElementById('logSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
 
-    transactions.unshift({ id: newId, user, timestamp: now, total, status: 'Normal', items });
+    try {
+      const res = await fetch('/api/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items }),
+      });
 
-    closeLogModal();
-    currentPage = 1;
-    render();
-  });
+      const data = await res.json();
 
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      if (document.getElementById('voidConfirmBanner').classList.contains('visible')) {
-        document.getElementById('voidConfirmBanner').classList.remove('visible');
+      if (!res.ok) {
+        toast(data.message || 'Failed to save transaction.', 'error');
         return;
       }
-      closeModal();
+
+      toast(`Transaction #${data.transaction_id} saved.`, 'success');
       closeLogModal();
+      // Refresh both so stock counts stay accurate in the autocomplete
+      await Promise.all([loadTransactions(), loadProducts()]);
+    } catch {
+      toast('Network error. Please try again.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Save Transaction';
     }
   });
 
-  render();
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(); closeLogModal(); }
+  });
+
+  /* ── Init ── */
+  (async () => {
+    await Promise.all([loadProducts(), loadTransactions()]);
+   
+  })();
+
+   async function handleLogout() {
+  await fetch('/api/logout', { method: 'POST' });
+  localStorage.removeItem('inbentary_username');
+  window.location.href = '/';
+}
 </script>
 
 </body>

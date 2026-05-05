@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>inBENTAry - Audit</title>
+<title>inBENTAry - Products</title>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,7 +30,6 @@
     display: flex;
   }
 
-  /* ── SIDENAV ── */
   .sidenav {
     width: var(--nav-w);
     min-height: 100vh;
@@ -111,7 +110,6 @@
 
   .nav-logout:hover { background: rgba(255,80,80,0.1); color: rgba(255,120,120,1); }
 
-  /* ── MAIN ── */
   .main {
     margin-left: var(--nav-w);
     flex: 1;
@@ -164,7 +162,6 @@
 
   .search-bar input::placeholder { color: var(--text-sub); }
 
-  /* ── CARD / TABLE ── */
   .card {
     background: var(--card-bg);
     border-radius: 16px;
@@ -235,32 +232,15 @@
     font-size: 13px;
   }
 
-  /* Module badge */
-  .module-badge {
+  .stock-badge {
+    font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
     display: inline-block;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
   }
 
-  .badge-product    { background: rgba(107,33,168,0.1);  color: #6b21a8; }
-  .badge-transaction{ background: rgba(59,130,246,0.1);  color: #1d4ed8; }
-  .badge-auth       { background: rgba(34,197,94,0.1);   color: #15803d; }
-  .badge-report     { background: rgba(234,179,8,0.12);  color: #a16207; }
-
-  /* Action pill */
-  .action-text {
-    color: var(--text-sub);
-    font-size: 12.5px;
-  }
-
-  /* Timestamp */
-  .timestamp {
-    font-size: 12px;
-    color: var(--text-sub);
-    white-space: nowrap;
-  }
+  .stock-ok  { background: rgba(34,197,94,0.1);  color: #15803d; }
+  .stock-low { background: rgba(234,179,8,0.12);  color: #a16207; }
+  .stock-out { background: rgba(239,68,68,0.1);   color: #dc2626; }
 
   .card-footer {
     padding: 12px 18px;
@@ -306,77 +286,61 @@
 </head>
 <body>
 
-<!-- SIDENAV -->
 <nav class="sidenav">
   <div class="nav-brand">
-    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="34" height="34" rx="8" fill="rgba(255,255,255,0.08)"/>
-      <path d="M17 6L28 12V22L17 28L6 22V12L17 6Z" stroke="#bf7eff" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M17 6V28M6 12L28 22M28 12L6 22" stroke="#bf7eff" stroke-width="1.2" stroke-opacity="0.4"/>
-    </svg>
+    <img src="{{ url_for('static', filename='inbentaryiconinverse2.png') }}" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
     <div class="nav-brand-name">in<span>BENTA</span>ry</div>
   </div>
 
   <div class="nav-links">
-    <a class="nav-item" href="admindashboard.html">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <a class="nav-item" href="userdashboard.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
         <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
         <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
       </svg>
       Dashboard
     </a>
-    <a class="nav-item" href="adminProducts.html">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <a class="nav-item active" href="userProducts.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
       </svg>
       Products
     </a>
-    <a class="nav-item" href="adminTransactions.html">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <a class="nav-item" href="userTransactions.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
         <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
       </svg>
       Log Transactions
     </a>
-    <a class="nav-item" href="adminReport.html">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <a class="nav-item" href="userReport.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
         <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
         <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
       </svg>
       Report and Analytics
     </a>
-    <a class="nav-item" href="adminAudit.html">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-        <polyline points="14 2 14 8 20 8"/>
-        <line x1="16" y1="13" x2="8" y2="13"/>
-        <line x1="16" y1="17" x2="8" y2="17"/>
-        <polyline points="10 9 9 9 8 9"/>
-      </svg>
-      Audit
-    </a>
   </div>
 
   <div class="nav-bottom">
-    <div class="nav-logout">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-      </svg>
-      Log out
-    </div>
+    <div class="nav-logout" onclick="handleLogout()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </svg>
+  Log out
+</div>
   </div>
 </nav>
 
-<!-- MAIN -->
 <main class="main">
 
   <div class="topbar">
-    <h1 class="greeting">Hello, <span id="username">Rio</span>!</h1>
+    <h1 class="greeting">Products</h1>
     <div class="search-bar">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b6b8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
       </svg>
-      <input type="text" id="searchInput" placeholder="Search audit logs…"/>
+      <input type="text" id="searchInput" placeholder="Search products…"/>
     </div>
   </div>
 
@@ -385,16 +349,19 @@
       <table>
         <thead>
           <tr>
-            <th data-col="id">Id <span class="sort-icon">↕</span></th>
-            <th data-col="user">User <span class="sort-icon">↕</span></th>
-            <th data-col="module">Module Name <span class="sort-icon">↕</span></th>
-            <th data-col="action">Action Details <span class="sort-icon">↕</span></th>
-            <th data-col="timestamp">Timestamp <span class="sort-icon">↕</span></th>
+            <th data-col="product_id">Id <span class="sort-icon">↕</span></th>
+            <th data-col="product_name">Products <span class="sort-icon">↕</span></th>
+            <th data-col="category">Category <span class="sort-icon">↕</span></th>
+            <th data-col="price">Price <span class="sort-icon">↕</span></th>
+            <th data-col="stock_quantity">Stock <span class="sort-icon">↕</span></th>
+            <th data-col="low_stock_threshold">Reorder Level <span class="sort-icon">↕</span></th>
           </tr>
         </thead>
-        <tbody id="auditTable"></tbody>
+        <tbody id="productTable">
+          <tr><td colspan="6" style="text-align:center;color:var(--text-sub);padding:20px;">Loading…</td></tr>
+        </tbody>
       </table>
-      <div class="empty-state" id="emptyState" style="display:none;">No audit logs found.</div>
+      <div class="empty-state" id="emptyState" style="display:none;">No products found.</div>
     </div>
     <div class="card-footer">
       <span class="page-info" id="pageInfo"></span>
@@ -405,86 +372,39 @@
 </main>
 
 <script>
-  const moduleTypes = {
-    'Product Management':     'product',
-    'Transaction Management': 'transaction',
-    'User Authentication':    'auth',
-    'Report Generation':      'report',
-  };
-
-  // Sample audit log data
-  const auditLogs = [
-    { id: 1,  user: 'Rio',   module: 'User Authentication',    action: 'Staff login successful',           timestamp: new Date('2026-04-29T23:58:00') },
-    { id: 2,  user: 'Rio',   module: 'Product Management',     action: 'Added product: Piyaya',            timestamp: new Date('2026-04-29T23:59:12') },
-    { id: 3,  user: 'Rio',   module: 'Product Management',     action: 'Edited product: Barquillos',       timestamp: new Date('2026-04-30T00:03:45') },
-    { id: 4,  user: 'Admin', module: 'Transaction Management', action: 'Logged new transaction #0042',     timestamp: new Date('2026-04-30T08:14:22') },
-    { id: 5,  user: 'Rio',   module: 'Product Management',     action: 'Deleted product: Canned Sardines', timestamp: new Date('2026-04-30T09:00:05') },
-    { id: 6,  user: 'Admin', module: 'Report Generation',      action: 'Generated monthly sales report',   timestamp: new Date('2026-04-30T09:45:33') },
-    { id: 7,  user: 'Rio',   module: 'Transaction Management', action: 'Logged new transaction #0043',     timestamp: new Date('2026-04-30T10:22:17') },
-    { id: 8,  user: 'Rio',   module: 'User Authentication',    action: 'Staff login successful',           timestamp: new Date('2026-04-30T11:00:00') },
-    { id: 9,  user: 'Admin', module: 'Product Management',     action: 'Edited product: Basi (500ml)',     timestamp: new Date('2026-04-30T11:18:50') },
-    { id: 10, user: 'Rio',   module: 'Transaction Management', action: 'Logged new transaction #0044',     timestamp: new Date('2026-04-30T12:05:09') },
-    { id: 11, user: 'Admin', module: 'Report Generation',      action: 'Exported inventory report',        timestamp: new Date('2026-04-30T13:30:00') },
-    { id: 12, user: 'Rio',   module: 'Product Management',     action: 'Added product: Tupig',             timestamp: new Date('2026-04-30T14:10:42') },
-    { id: 13, user: 'Admin', module: 'User Authentication',    action: 'Admin login successful',           timestamp: new Date('2026-04-30T14:55:00') },
-    { id: 14, user: 'Rio',   module: 'Product Management',     action: 'Edited product: Empanada',         timestamp: new Date('2026-04-30T15:20:18') },
-    { id: 15, user: 'Admin', module: 'Transaction Management', action: 'Logged new transaction #0045',     timestamp: new Date('2026-04-30T16:00:00') },
-    { id: 16, user: 'Rio',   module: 'Report Generation',      action: 'Generated weekly stock report',    timestamp: new Date('2026-04-30T16:45:33') },
-    { id: 17, user: 'Rio',   module: 'User Authentication',    action: 'Staff logout',                     timestamp: new Date('2026-04-30T17:30:00') },
-    { id: 18, user: 'Admin', module: 'Product Management',     action: 'Added product: Longganisa',        timestamp: new Date('2026-05-01T08:05:11') },
-    { id: 19, user: 'Rio',   module: 'User Authentication',    action: 'Staff login successful',           timestamp: new Date('2026-05-01T08:30:00') },
-    { id: 20, user: 'Rio',   module: 'Transaction Management', action: 'Logged new transaction #0046',     timestamp: new Date('2026-05-01T09:12:44') },
-  ];
-
+  let products = [];
   let currentPage = 1;
   const PER_PAGE = 15;
-  let sortCol = 'id';
-  let sortDir = -1; // newest first by default when sorted by id
+  let sortCol = 'product_id';
+  let sortDir = 1;
 
-  const storedName = localStorage.getItem('inbentary_username');
-  if (storedName) document.getElementById('username').textContent = storedName;
 
-  function formatTimestamp(date) {
-    return date.toLocaleString('en-GB', {
-      weekday: 'short', day: '2-digit', month: 'short',
-      year: 'numeric', hour: '2-digit', minute: '2-digit',
-      second: '2-digit', timeZoneName: 'short'
-    });
-  }
 
-  function getBadgeClass(module) {
-    const key = moduleTypes[module] || 'product';
-    return `badge-${key}`;
+  function stockStatus(stock, reorder) {
+    if (stock === 0) return 'out';
+    if (stock <= reorder * 0.3) return 'low';
+    return 'ok';
   }
 
   function getFiltered() {
     const q = document.getElementById('searchInput').value.toLowerCase();
-    return auditLogs
-      .filter(log =>
-        !q ||
-        String(log.id).includes(q) ||
-        log.user.toLowerCase().includes(q) ||
-        log.module.toLowerCase().includes(q) ||
-        log.action.toLowerCase().includes(q)
-      )
+    return products
+      .filter(p => !q || p.product_name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
       .sort((a, b) => {
         let av = a[sortCol], bv = b[sortCol];
-        if (sortCol === 'timestamp') {
-          return (av - bv) * sortDir;
-        }
         if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
         return av < bv ? -sortDir : av > bv ? sortDir : 0;
       });
   }
 
   function render() {
-    const filtered = getFiltered();
-    const total = filtered.length;
+    const filtered   = getFiltered();
+    const total      = filtered.length;
     const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
     if (currentPage > totalPages) currentPage = totalPages;
 
     const slice = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
-    const tbody = document.getElementById('auditTable');
+    const tbody = document.getElementById('productTable');
     const empty = document.getElementById('emptyState');
 
     if (slice.length === 0) {
@@ -492,25 +412,26 @@
       empty.style.display = 'block';
     } else {
       empty.style.display = 'none';
-      tbody.innerHTML = slice.map(log => `
-        <tr>
-          <td>${log.id}</td>
-          <td style="font-weight:600">${log.user}</td>
-          <td><span class="module-badge ${getBadgeClass(log.module)}">${log.module}</span></td>
-          <td class="action-text">${log.action}</td>
-          <td class="timestamp">${formatTimestamp(log.timestamp)}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = slice.map(p => {
+        const st = stockStatus(p.stock_quantity, p.low_stock_threshold);
+        return `<tr>
+          <td>${p.product_id}</td>
+          <td style="font-weight:600">${p.product_name}</td>
+          <td>${p.category}</td>
+          <td>₱${parseFloat(p.price).toFixed(2)}</td>
+          <td><span class="stock-badge stock-${st}">${p.stock_quantity}</span></td>
+          <td>${p.low_stock_threshold}</td>
+        </tr>`;
+      }).join('');
     }
 
     const start = total === 0 ? 0 : (currentPage - 1) * PER_PAGE + 1;
-    const end = Math.min(currentPage * PER_PAGE, total);
-    document.getElementById('pageInfo').textContent = `Showing ${start}–${end} of ${total} logs`;
+    const end   = Math.min(currentPage * PER_PAGE, total);
+    document.getElementById('pageInfo').textContent = `Showing ${start}–${end} of ${total} products`;
 
     const pag = document.getElementById('pagination');
     pag.innerHTML = '';
-
-    const addBtn = (label, page, disabled, active) => {
+    const addPageBtn = (label, page, disabled, active) => {
       const b = document.createElement('button');
       b.className = 'page-btn' + (active ? ' active' : '');
       b.textContent = label;
@@ -518,18 +439,17 @@
       b.onclick = () => { currentPage = page; render(); };
       pag.appendChild(b);
     };
-
-    addBtn('‹', currentPage - 1, currentPage === 1, false);
+    addPageBtn('‹', currentPage - 1, currentPage === 1, false);
     for (let i = 1; i <= totalPages; i++) {
       if (totalPages <= 7 || i === 1 || i === totalPages || Math.abs(i - currentPage) <= 1) {
-        addBtn(i, i, false, i === currentPage);
+        addPageBtn(i, i, false, i === currentPage);
       } else if (Math.abs(i - currentPage) === 2) {
         const d = document.createElement('button');
         d.className = 'page-btn'; d.textContent = '…'; d.disabled = true;
         pag.appendChild(d);
       }
     }
-    addBtn('›', currentPage + 1, currentPage === totalPages, false);
+    addPageBtn('›', currentPage + 1, currentPage === totalPages, false);
 
     document.querySelectorAll('thead th[data-col]').forEach(th => {
       th.classList.toggle('sorted', th.dataset.col === sortCol);
@@ -549,10 +469,28 @@
 
   document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; render(); });
 
-  // Default: show newest first
-  sortCol = 'timestamp';
-  sortDir = -1;
-  render();
+  async function loadProducts() {
+    try {
+      const res  = await fetch('/api/products');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      products = data;
+      render();
+    } catch (e) {
+      document.getElementById('productTable').innerHTML =
+        `<tr><td colspan="6" style="text-align:center;color:#dc2626;padding:20px;">Failed to load products.</td></tr>`;
+    }
+  }
+
+   async function handleLogout() {
+  await fetch('/api/logout', { method: 'POST' });
+  localStorage.removeItem('inbentary_username');
+  window.location.href = '/';
+}
+
+  loadProducts();
+
+  
 </script>
 
 </body>

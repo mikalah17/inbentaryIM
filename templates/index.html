@@ -172,7 +172,7 @@
 <div class="stage">
 
   <div class="logo-lockup">
-    <img class="logo-icon" src="../inbentaryiconinverse2.png" alt="inBENTAry" />
+    <img class="logo-icon" src="{{ url_for('static', filename='inbentaryiconinverse2.png') }}"/>
     <h1 class="wordmark">in<span class="accent" data-text="BENTA">BENTA</span>ry</h1>
   </div>
 
@@ -201,6 +201,8 @@
     r.addEventListener('animationend', () => r.remove());
     setTimeout(goToAuth, 300);
   });
+
+
 </script>
 
 </body>

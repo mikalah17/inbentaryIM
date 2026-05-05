@@ -64,7 +64,7 @@
   }
 
   .nav-brand-name span {
-    color: #6b21a8;
+    color: #9b4de0;
     text-shadow: 0 0 10px rgba(107,33,168,0.9), 0 0 22px rgba(107,33,168,0.5);
   }
 
@@ -305,6 +305,31 @@
     margin-left: 6px; font-size: 11.5px;
     color: var(--text-sub); font-weight: 600;
   }
+
+  /* ── SKELETON / LOADING ── */
+  .skeleton-row td {
+    padding: 14px 16px;
+  }
+
+  .skeleton-cell {
+    height: 13px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, rgba(107,33,168,0.07) 25%, rgba(107,33,168,0.13) 50%, rgba(107,33,168,0.07) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .error-row td {
+    padding: 18px 16px;
+    color: #dc2626;
+    font-size: 12.5px;
+    text-align: center;
+  }
 </style>
 </head>
 <body>
@@ -312,7 +337,7 @@
 <!-- SIDENAV -->
 <nav class="sidenav">
   <div class="nav-brand">
-    <img src="../inbentaryiconinverse2.png" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
+    <img src="{{ url_for('static', filename='inbentaryiconinverse2.png') }}" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
     <div class="nav-brand-name">in<span>BENTA</span>ry</div>
   </div>
 
@@ -324,19 +349,19 @@
       </svg>
       Dashboard
     </a>
-    <a class="nav-item" href="products.html">
+    <a class="nav-item" href="userProducts.html">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
       </svg>
       Products
     </a>
-    <a class="nav-item" href="transactions.html">
+    <a class="nav-item" href="userTransactions.html">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
       </svg>
       Log Transactions
     </a>
-    <a class="nav-item" href="report.html">
+    <a class="nav-item" href="userReport.html">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
         <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
@@ -346,13 +371,13 @@
   </div>
 
   <div class="nav-bottom">
-    <div class="nav-logout">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-      </svg>
-      Log out
-    </div>
+    <div class="nav-logout" onclick="handleLogout()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </svg>
+  Log out
+</div>
   </div>
 </nav>
 
@@ -361,13 +386,7 @@
 
   <!-- TOPBAR -->
   <div class="topbar">
-    <h1 class="greeting">Hello, <span id="username">Rio</span>!</h1>
-    <div class="search-bar">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b6b8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-      </svg>
-      <input type="text" placeholder="Search…"/>
-    </div>
+    <h1 class="greeting">Hello, <span id="username"></span>!</h1>
   </div>
 
   <!-- LOW STOCK PRODUCTS TABLE -->
@@ -386,17 +405,15 @@
           <th>Reorder Level <span class="sort-icon">↕</span></th>
         </tr>
       </thead>
-      <tbody>
-        <tr><td>1</td><td>Piyaya</td><td>Pastries</td><td>₱63.00</td><td><span class="stock-badge stock-low">10</span></td><td>50</td></tr>
-        <tr><td>2</td><td>Barquillos</td><td>Pastries</td><td>₱45.00</td><td><span class="stock-badge stock-low">8</span></td><td>40</td></tr>
-        <tr><td>3</td><td>Canned Sardines</td><td>Canned Goods</td><td>₱28.00</td><td><span class="stock-badge stock-out">0</span></td><td>30</td></tr>
-        <tr><td>4</td><td>Basi (500ml)</td><td>Basi Goods</td><td>₱120.00</td><td><span class="stock-badge stock-low">5</span></td><td>20</td></tr>
-        <tr><td>5</td><td>Frozen Bangus</td><td>Frozen</td><td>₱95.00</td><td><span class="stock-badge stock-low">12</span></td><td>25</td></tr>
-        <tr><td>6</td><td>Empanada</td><td>Pastries</td><td>₱15.00</td><td><span class="stock-badge stock-out">0</span></td><td>50</td></tr>
+      <tbody id="low-stock-body">
+        <!-- skeleton rows -->
+        <tr class="skeleton-row"><td><div class="skeleton-cell" style="width:24px"></div></td><td><div class="skeleton-cell" style="width:110px"></div></td><td><div class="skeleton-cell" style="width:80px"></div></td><td><div class="skeleton-cell" style="width:60px"></div></td><td><div class="skeleton-cell" style="width:40px"></div></td><td><div class="skeleton-cell" style="width:40px"></div></td></tr>
+        <tr class="skeleton-row"><td><div class="skeleton-cell" style="width:24px"></div></td><td><div class="skeleton-cell" style="width:90px"></div></td><td><div class="skeleton-cell" style="width:70px"></div></td><td><div class="skeleton-cell" style="width:60px"></div></td><td><div class="skeleton-cell" style="width:40px"></div></td><td><div class="skeleton-cell" style="width:40px"></div></td></tr>
+        <tr class="skeleton-row"><td><div class="skeleton-cell" style="width:24px"></div></td><td><div class="skeleton-cell" style="width:130px"></div></td><td><div class="skeleton-cell" style="width:90px"></div></td><td><div class="skeleton-cell" style="width:60px"></div></td><td><div class="skeleton-cell" style="width:40px"></div></td><td><div class="skeleton-cell" style="width:40px"></div></td></tr>
       </tbody>
     </table>
     <div class="card-footer">
-      <a href="products.html" class="cta-btn">Go to Products →</a>
+      <a href="userProducts.html" class="cta-btn">Go to Products →</a>
     </div>
   </div>
 
@@ -417,16 +434,14 @@
             <th>Total Amount <span class="sort-icon">↕</span></th>
           </tr>
         </thead>
-        <tbody>
-          <tr><td>1</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 23:58:00 GMT</td><td>₱63.00</td></tr>
-          <tr><td>2</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 22:14:00 GMT</td><td>₱120.00</td></tr>
-          <tr><td>3</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 20:05:00 GMT</td><td>₱45.00</td></tr>
-          <tr><td>4</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 18:30:00 GMT</td><td>₱95.00</td></tr>
-          <tr><td>5</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 16:47:00 GMT</td><td>₱28.00</td></tr>
+        <tbody id="transactions-body">
+          <tr class="skeleton-row"><td><div class="skeleton-cell" style="width:24px"></div></td><td><div class="skeleton-cell" style="width:60px"></div></td><td><div class="skeleton-cell" style="width:140px"></div></td><td><div class="skeleton-cell" style="width:60px"></div></td></tr>
+          <tr class="skeleton-row"><td><div class="skeleton-cell" style="width:24px"></div></td><td><div class="skeleton-cell" style="width:60px"></div></td><td><div class="skeleton-cell" style="width:140px"></div></td><td><div class="skeleton-cell" style="width:60px"></div></td></tr>
+          <tr class="skeleton-row"><td><div class="skeleton-cell" style="width:24px"></div></td><td><div class="skeleton-cell" style="width:60px"></div></td><td><div class="skeleton-cell" style="width:140px"></div></td><td><div class="skeleton-cell" style="width:60px"></div></td></tr>
         </tbody>
       </table>
       <div class="card-footer">
-        <a href="transactions.html" class="cta-btn">Go to Log Transaction →</a>
+        <a href="userTransactions.html" class="cta-btn">Go to Log Transaction →</a>
       </div>
     </div>
 
@@ -435,33 +450,20 @@
       <div class="card-header">
         <span class="card-title">Top Sales by Category</span>
       </div>
-      <div class="pie-section">
+      <div class="pie-section" id="pie-section">
+        <!-- Rendered by JS -->
         <svg width="130" height="130" viewBox="0 0 130 130">
-          <!-- Beverages 38% -->
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#6b21a8" stroke-width="26"
-            stroke-dasharray="119.4 194.8" stroke-dashoffset="0" transform="rotate(-90 65 65)"/>
-          <!-- Canned Goods 28% -->
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#bf7eff" stroke-width="26"
-            stroke-dasharray="87.9 226.3" stroke-dashoffset="-119.4" transform="rotate(-90 65 65)"/>
-          <!-- Basi Goods 22% -->
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#e9d5ff" stroke-width="26"
-            stroke-dasharray="69.1 245.1" stroke-dashoffset="-207.3" transform="rotate(-90 65 65)"/>
-          <!-- Frozen 12% -->
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#d8b4fe" stroke-width="26"
-            stroke-dasharray="37.7 276.5" stroke-dashoffset="-276.4" transform="rotate(-90 65 65)"/>
+          <circle cx="65" cy="65" r="50" fill="none" stroke="rgba(107,33,168,0.08)" stroke-width="26"/>
           <circle cx="65" cy="65" r="37" fill="white"/>
-          <text x="65" y="61" text-anchor="middle" font-family="League Spartan,sans-serif" font-size="14" font-weight="800" fill="#1a1a2e">38%</text>
-          <text x="65" y="74" text-anchor="middle" font-family="Manrope,sans-serif" font-size="8" fill="#6b6b8a">top cat.</text>
         </svg>
         <div class="legend">
-          <div class="legend-item"><div class="legend-dot" style="background:#6b21a8"></div>Beverages<span class="legend-pct">38%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:#bf7eff"></div>Canned Goods<span class="legend-pct">28%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:#e9d5ff"></div>Basi Goods<span class="legend-pct">22%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:#d8b4fe"></div>Frozen<span class="legend-pct">12%</span></div>
+          <div class="legend-item"><div class="skeleton-cell" style="width:120px;height:12px;border-radius:6px"></div></div>
+          <div class="legend-item"><div class="skeleton-cell" style="width:100px;height:12px;border-radius:6px"></div></div>
+          <div class="legend-item"><div class="skeleton-cell" style="width:110px;height:12px;border-radius:6px"></div></div>
         </div>
       </div>
       <div class="card-footer">
-        <a href="report.html" class="cta-btn">Go to Report & Analytics →</a>
+        <a href="userReport.html" class="cta-btn">Go to Report & Analytics →</a>
       </div>
     </div>
 
@@ -469,8 +471,147 @@
 </main>
 
 <script>
+  // ── Username ──────────────────────────────────────────────────────────────
   const storedName = localStorage.getItem('inbentary_username');
   if (storedName) document.getElementById('username').textContent = storedName;
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  function peso(amount) {
+    return '₱' + Number(amount).toFixed(2);
+  }
+
+  function errorRow(cols, msg) {
+    return `<tr class="error-row"><td colspan="${cols}">⚠ ${msg}</td></tr>`;
+  }
+
+  // ── PIE CHART COLORS ──────────────────────────────────────────────────────
+  const PIE_COLORS = ['#6b21a8', '#bf7eff', '#e9d5ff', '#d8b4fe', '#a855f7', '#7c3aed'];
+
+  // ── 1. Low Stock ──────────────────────────────────────────────────────────
+  async function loadLowStock() {
+    const tbody = document.getElementById('low-stock-body');
+    try {
+      const res  = await fetch('/api/dashboard/low-stock');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--text-sub);font-size:13px;">No low stock products 🎉</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const isOut   = r.stock === 0;
+        const badge   = isOut
+          ? `<span class="stock-badge stock-out">${r.stock}</span>`
+          : `<span class="stock-badge stock-low">${r.stock}</span>`;
+        return `
+          <tr>
+            <td>${r.id}</td>
+            <td>${r.product}</td>
+            <td>${r.category}</td>
+            <td>${peso(r.price)}</td>
+            <td>${badge}</td>
+            <td>${r.reorder_level}</td>
+          </tr>`;
+      }).join('');
+    } catch (err) {
+      tbody.innerHTML = errorRow(6, 'Failed to load low stock data.');
+      console.error('[low-stock]', err);
+    }
+  }
+
+  // ── 2. Today's Transactions ───────────────────────────────────────────────
+  async function loadTransactions() {
+    const tbody = document.getElementById('transactions-body');
+    try {
+      const res  = await fetch('/api/dashboard/todays-transactions');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--text-sub);font-size:13px;">No transactions today yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${r.user}</td>
+          <td style="font-size:11.5px;color:var(--text-sub)">${r.timestamp}</td>
+          <td>${peso(r.total)}</td>
+        </tr>`
+      ).join('');
+    } catch (err) {
+      tbody.innerHTML = errorRow(4, 'Failed to load transactions.');
+      console.error('[transactions]', err);
+    }
+  }
+
+  // ── 3. Sales by Category (Pie Chart) ─────────────────────────────────────
+  async function loadSalesByCategory() {
+    const section = document.getElementById('pie-section');
+    try {
+      const res  = await fetch('/api/dashboard/sales-by-category');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      if (!data.length) {
+        section.innerHTML = `<p style="padding:20px;color:var(--text-sub);font-size:13px;">No sales data available.</p>`;
+        return;
+      }
+
+      // Build pie chart using SVG stroke-dasharray trick
+      const CIRCUMFERENCE = 2 * Math.PI * 50; // r=50
+      let offset = 0;
+      const slices = data.map((item, i) => {
+        const dash   = (item.percentage / 100) * CIRCUMFERENCE;
+        const gap    = CIRCUMFERENCE - dash;
+        const color  = PIE_COLORS[i % PIE_COLORS.length];
+        const slice  = `<circle cx="65" cy="65" r="50" fill="none" stroke="${color}" stroke-width="26"
+          stroke-dasharray="${dash.toFixed(1)} ${gap.toFixed(1)}"
+          stroke-dashoffset="${(-offset).toFixed(1)}"
+          transform="rotate(-90 65 65)"/>`;
+        offset += dash;
+        return { slice, color, item };
+      });
+
+      const topPct  = data[0].percentage.toFixed(1);
+      const svgHTML = `
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          ${slices.map(s => s.slice).join('')}
+          <circle cx="65" cy="65" r="37" fill="white"/>
+          <text x="65" y="61" text-anchor="middle" font-family="League Spartan,sans-serif" font-size="14" font-weight="800" fill="#1a1a2e">${topPct}%</text>
+          <text x="65" y="74" text-anchor="middle" font-family="Manrope,sans-serif" font-size="8" fill="#6b6b8a">top cat.</text>
+        </svg>`;
+
+      const legendHTML = `
+        <div class="legend">
+          ${slices.map(s => `
+            <div class="legend-item">
+              <div class="legend-dot" style="background:${s.color}"></div>
+              ${s.item.category}
+              <span class="legend-pct">${s.item.percentage}%</span>
+            </div>`).join('')}
+        </div>`;
+
+      section.innerHTML = svgHTML + legendHTML;
+    } catch (err) {
+      section.innerHTML = `<p style="padding:20px;color:#dc2626;font-size:13px;">⚠ Failed to load chart.</p>`;
+      console.error('[sales-by-category]', err);
+    }
+  }
+
+  // ── Run all ───────────────────────────────────────────────────────────────
+  loadLowStock();
+  loadTransactions();
+  loadSalesByCategory();
+
+   async function handleLogout() {
+  await fetch('/api/logout', { method: 'POST' });
+  localStorage.removeItem('inbentary_username');
+  window.location.href = '/';
+}
 </script>
 
 </body>

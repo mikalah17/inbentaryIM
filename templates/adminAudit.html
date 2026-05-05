@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>inBENTAry - Audit</title>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple-deep: #2d1050;
+    --purple-accent: #6b21a8;
+    --purple-light: #bf7eff;
+    --border: rgba(255,255,255,0.12);
+    --muted: rgba(255,255,255,0.45);
+    --nav-w: 220px;
+    --bg: #f5f3fb;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --text-sub: #6b6b8a;
+    --table-border: rgba(107,33,168,0.1);
+  }
+
+  body { font-family: 'Manrope', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+
+  .sidenav {
+    width: var(--nav-w); min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 10% 100%, rgba(107,33,168,0.55) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 0%, rgba(107,33,168,0.45) 0%, transparent 55%),
+      var(--purple-deep);
+    display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 100;
+  }
+
+  .nav-brand { display: flex; align-items: center; gap: 10px; padding: 26px 22px 22px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .nav-brand-name { font-family: 'League Spartan', sans-serif; font-size: 1.2rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; line-height: 1; }
+  .nav-brand-name span { color: #9b4de0; text-shadow: 0 0 10px rgba(107,33,168,0.9), 0 0 22px rgba(107,33,168,0.5); }
+  .nav-links { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 0 12px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; color: var(--muted); font-size: 13.5px; font-weight: 500; cursor: pointer; transition: background 0.2s, color 0.2s; text-decoration: none; user-select: none; }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
+  .nav-item.active { background: rgba(255,255,255,0.12); color: #fff; }
+  .nav-item svg { flex-shrink: 0; opacity: 0.7; }
+  .nav-item.active svg, .nav-item:hover svg { opacity: 1; }
+  .nav-bottom { padding: 14px 12px 24px; border-top: 1px solid var(--border); }
+  .nav-logout { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; color: rgba(255,100,100,0.7); font-size: 13.5px; font-weight: 500; cursor: pointer; transition: background 0.2s, color 0.2s; }
+  .nav-logout:hover { background: rgba(255,80,80,0.1); color: rgba(255,120,120,1); }
+
+  .main { margin-left: var(--nav-w); flex: 1; padding: 32px 32px 48px; min-height: 100vh; display: flex; flex-direction: column; gap: 22px; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; }
+  .greeting { font-family: 'League Spartan', sans-serif; font-size: 2rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; line-height: 1; }
+  .greeting span { color: var(--purple-accent); }
+
+  .search-bar { display: flex; align-items: center; gap: 10px; background: var(--card-bg); border: 1.5px solid rgba(107,33,168,0.15); border-radius: 10px; padding: 10px 16px; width: 240px; transition: border-color 0.2s, box-shadow 0.2s; }
+  .search-bar:focus-within { border-color: var(--purple-accent); box-shadow: 0 0 0 3px rgba(107,33,168,0.1); }
+  .search-bar input { border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 13px; color: var(--text); width: 100%; }
+  .search-bar input::placeholder { color: var(--text-sub); }
+
+  .card { background: var(--card-bg); border-radius: 16px; box-shadow: 0 2px 16px rgba(45,16,80,0.07); border: 1px solid rgba(107,33,168,0.07); overflow: hidden; animation: fadeUp 0.45s cubic-bezier(0.16,1,0.3,1) both; animation-delay: 0.08s; display: flex; flex-direction: column; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  .table-wrap { overflow-y: auto; max-height: calc(100vh - 200px); flex: 1; }
+  .table-wrap::-webkit-scrollbar { width: 6px; }
+  .table-wrap::-webkit-scrollbar-track { background: transparent; }
+  .table-wrap::-webkit-scrollbar-thumb { background: rgba(107,33,168,0.2); border-radius: 99px; }
+  .table-wrap::-webkit-scrollbar-thumb:hover { background: rgba(107,33,168,0.4); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { position: sticky; top: 0; z-index: 2; }
+  thead th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-sub); background: rgba(107,33,168,0.04); border-bottom: 1px solid var(--table-border); white-space: nowrap; cursor: pointer; user-select: none; }
+  thead th:hover { color: var(--purple-accent); }
+  .sort-icon { font-size: 9px; opacity: 0.45; margin-left: 3px; }
+  thead th.sorted { color: var(--purple-accent); }
+  thead th.sorted .sort-icon { opacity: 1; }
+
+  tbody tr { border-bottom: 1px solid var(--table-border); transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(107,33,168,0.03); }
+  tbody td { padding: 11px 16px; color: var(--text); font-size: 13px; }
+
+  .module-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .badge-product     { background: rgba(107,33,168,0.1); color: #6b21a8; }
+  .badge-transaction { background: rgba(59,130,246,0.1); color: #1d4ed8; }
+  .badge-auth        { background: rgba(34,197,94,0.1);  color: #15803d; }
+  .badge-auth-fail   { background: rgba(239,68,68,0.1);  color: #dc2626; }
+  .badge-report      { background: rgba(234,179,8,0.12); color: #a16207; }
+
+  .action-text { color: var(--text-sub); font-size: 12.5px; }
+  .timestamp   { font-size: 12px; color: var(--text-sub); white-space: nowrap; }
+
+  .card-footer { padding: 12px 18px; border-top: 1px solid var(--table-border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .page-info { font-size: 12px; color: var(--text-sub); font-weight: 500; }
+  .pagination { display: flex; gap: 4px; }
+  .page-btn { width: 30px; height: 30px; border-radius: 7px; border: 1.5px solid rgba(107,33,168,0.15); background: transparent; color: var(--text-sub); font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; display: flex; align-items: center; justify-content: center; }
+  .page-btn:hover { background: rgba(107,33,168,0.06); color: var(--purple-accent); border-color: rgba(107,33,168,0.3); }
+  .page-btn.active { background: var(--purple-accent); color: #fff; border-color: var(--purple-accent); }
+  .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .empty-state { padding: 48px 24px; text-align: center; color: var(--text-sub); font-size: 13px; }
+
+  .modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(29,10,58,0.45);
+  backdrop-filter: blur(4px);
+  z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--card-bg);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(45,16,80,0.22);
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 60px);
+  display: flex; flex-direction: column; overflow: hidden;
+  transform: translateY(20px) scale(0.97);
+  transition: transform 0.26s cubic-bezier(0.16,1,0.3,1);
+}
+
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--table-border);
+  flex-shrink: 0;
+}
+
+.modal-title {
+  font-family: 'League Spartan', sans-serif;
+  font-size: 1rem; font-weight: 800; color: var(--text);
+  border: 1.5px solid rgba(107,33,168,0.2);
+  border-radius: 8px; padding: 5px 12px;
+  background: rgba(107,33,168,0.04);
+}
+
+.modal-close {
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1.5px solid rgba(107,33,168,0.15);
+  background: transparent; color: var(--text-sub);
+  font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s, color 0.2s;
+}
+
+.modal-close:hover { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); color: #dc2626; }
+</style>
+</head>
+<body>
+
+<nav class="sidenav">
+  <div class="nav-brand">
+    <img src="{{ url_for('static', filename='inbentaryiconinverse.png') }}" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
+    <div class="nav-brand-name">in<span>BENTA</span>ry</div>
+  </div>
+  <div class="nav-links">
+    <a class="nav-item" href="admindashboard.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>Dashboard
+    </a>
+    <a class="nav-item" href="adminProducts.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      </svg>Products
+    </a>
+    <a class="nav-item" href="adminTransactions.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>Log Transactions
+    </a>
+    <a class="nav-item" href="adminReport.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
+      </svg>Report and Analytics
+    </a>
+    <a class="nav-item active" href="adminAudit.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>Audit
+    </a>
+    <a class="nav-item" onclick="openCLI()" style="cursor:pointer;">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+  </svg>
+  Terminal
+</a>
+  </div>
+  <div class="nav-bottom">
+    <div class="nav-logout" onclick="handleLogout()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </svg>
+  Log out
+</div>
+    </div>
+</nav>
+
+<main class="main">
+  <div class="topbar">
+    <h1 class="greeting">Audit <span>Trail</span></h1>
+    <div class="search-bar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b6b8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Search audit logs…"/>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-col="id">Id <span class="sort-icon">↕</span></th>
+            <th data-col="user">User <span class="sort-icon">↕</span></th>
+            <th data-col="module">Module <span class="sort-icon">↕</span></th>
+            <th data-col="action">Action Details <span class="sort-icon">↕</span></th>
+            <th data-col="timestamp">Timestamp <span class="sort-icon">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="auditTable"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;">No audit logs found.</div>
+    </div>
+    <div class="card-footer">
+      <span class="page-info" id="pageInfo"></span>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+  let auditLogs   = [];
+  let currentPage = 1;
+  const PER_PAGE  = 15;
+  let sortCol = 'id';
+  let sortDir = -1; // newest first
+
+  const storedName = localStorage.getItem('inbentary_username');
+  if (storedName) {
+    const el = document.getElementById('username');
+    if (el) el.textContent = storedName;
+  }
+
+  /* ── Badge mapping ── */
+  function getBadgeClass(module, action) {
+    const m = (module || '').toLowerCase();
+    const a = (action  || '').toLowerCase();
+    if (m.includes('auth')) {
+      // Failed login gets its own red badge
+      return a.includes('failed') ? 'badge-auth-fail' : 'badge-auth';
+    }
+    if (m.includes('product'))     return 'badge-product';
+    if (m.includes('transaction')) return 'badge-transaction';
+    if (m.includes('report'))      return 'badge-report';
+    return 'badge-product';
+  }
+
+  /* ── Filtering + sorting ── */
+  function getFiltered() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    return auditLogs
+      .filter(log =>
+        !q ||
+        String(log.id).includes(q)            ||
+        log.user.toLowerCase().includes(q)    ||
+        log.module.toLowerCase().includes(q)  ||
+        log.action.toLowerCase().includes(q)  ||
+        log.timestamp.toLowerCase().includes(q)
+      )
+      .sort((a, b) => {
+        let av = a[sortCol], bv = b[sortCol];
+        // Numeric sort for id
+        if (sortCol === 'id') return (av - bv) * sortDir;
+        // String sort for everything else
+        av = String(av).toLowerCase();
+        bv = String(bv).toLowerCase();
+        return av < bv ? -sortDir : av > bv ? sortDir : 0;
+      });
+  }
+
+  /* ── Render ── */
+  function render() {
+    const filtered   = getFiltered();
+    const total      = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const slice = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+    const tbody = document.getElementById('auditTable');
+    const empty = document.getElementById('emptyState');
+
+    if (slice.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+    } else {
+      empty.style.display = 'none';
+      tbody.innerHTML = slice.map(log => `
+        <tr>
+          <td>${log.id}</td>
+          <td style="font-weight:600">${log.user}</td>
+          <td><span class="module-badge ${getBadgeClass(log.module, log.action)}">${log.module}</span></td>
+          <td class="action-text">${log.action}</td>
+          <td class="timestamp">${log.timestamp}</td>
+        </tr>
+      `).join('');
+    }
+
+    const start = total === 0 ? 0 : (currentPage - 1) * PER_PAGE + 1;
+    const end   = Math.min(currentPage * PER_PAGE, total);
+    document.getElementById('pageInfo').textContent = `Showing ${start}–${end} of ${total} logs`;
+
+    const pag = document.getElementById('pagination');
+    pag.innerHTML = '';
+    const addBtn = (label, page, disabled, active) => {
+      const b = document.createElement('button');
+      b.className = 'page-btn' + (active ? ' active' : '');
+      b.textContent = label;
+      b.disabled = disabled;
+      b.onclick = () => { currentPage = page; render(); };
+      pag.appendChild(b);
+    };
+    addBtn('‹', currentPage - 1, currentPage === 1, false);
+    for (let i = 1; i <= totalPages; i++) {
+      if (totalPages <= 7 || i === 1 || i === totalPages || Math.abs(i - currentPage) <= 1) {
+        addBtn(i, i, false, i === currentPage);
+      } else if (Math.abs(i - currentPage) === 2) {
+        const d = document.createElement('button');
+        d.className = 'page-btn'; d.textContent = '…'; d.disabled = true;
+        pag.appendChild(d);
+      }
+    }
+    addBtn('›', currentPage + 1, currentPage === totalPages, false);
+
+    document.querySelectorAll('thead th[data-col]').forEach(th => {
+      th.classList.toggle('sorted', th.dataset.col === sortCol);
+      const icon = th.querySelector('.sort-icon');
+      if (icon) icon.textContent = th.dataset.col === sortCol ? (sortDir === 1 ? '↑' : '↓') : '↕';
+    });
+  }
+
+  /* ── Sort headers ── */
+  document.querySelectorAll('thead th[data-col]').forEach(th => {
+    th.addEventListener('click', () => {
+      if (sortCol === th.dataset.col) sortDir *= -1;
+      else { sortCol = th.dataset.col; sortDir = 1; }
+      currentPage = 1;
+      render();
+    });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; render(); });
+
+  /* ── Load from API ── */
+  async function loadAuditLogs() {
+    try {
+      const res  = await fetch('/api/audit');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      auditLogs = data;
+      render();
+    } catch (e) {
+      console.error('Failed to load audit logs:', e);
+      document.getElementById('emptyState').textContent = 'Failed to load audit logs.';
+      document.getElementById('emptyState').style.display = 'block';
+    }
+  }
+
+ async function handleLogout() {
+  await fetch('/api/logout', { method: 'POST' });
+  localStorage.removeItem('inbentary_username');
+  window.location.href = '/';
+}
+
+function openCLI() {
+  document.getElementById('cliOverlay').classList.add('open');
+  document.getElementById('cliInput').focus();
+}
+
+function closeCLI() {
+  document.getElementById('cliOverlay').classList.remove('open');
+}
+
+const cliInput = document.getElementById('cliInput');
+if (cliInput) {
+  cliInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') runCommand();
+  });
+}
+
+async function runCommand() {
+  const input = document.getElementById('cliInput');
+  const output = document.getElementById('cliOutput');
+  const command = input.value.trim();
+  if (!command) return;
+
+  output.textContent += `$ ${command}\n`;
+  input.value = '';
+
+  try {
+    const res = await fetch('/api/cli', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ command })
+    });
+    const data = await res.json();
+    output.textContent += (data.output || data.error || 'No output.') + '\n\n';
+  } catch {
+    output.textContent += 'Error: Could not reach server.\n\n';
+  }
+
+  output.scrollTop = output.scrollHeight;
+}
+
+  loadAuditLogs();
+</script>
+<div class="modal-overlay" id="cliOverlay">
+  <div class="modal" style="width:600px;">
+    <div class="modal-header">
+      <div class="modal-title">Admin Terminal</div>
+      <button class="modal-close" onclick="closeCLI()">✕</button>
+    </div>
+    <div id="cliOutput" style="
+      padding:16px 20px;
+      background:#1a1a2e;
+      color:#e2e8f0;
+      font-size:13px;
+      height:320px;
+      overflow-y:auto;
+      white-space:pre-wrap;
+      font-family:monospace;
+    ">Welcome to inBENTAry Admin Terminal.
+Type 'help' for available commands.
+
+</div>
+    <div style="display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--table-border);background:#1a1a2e;">
+      <span style="color:#a855f7;font-family:monospace;font-size:13px;align-self:center;">$</span>
+      <input id="cliInput" type="text" placeholder="Enter command…" style="
+        flex:1;background:transparent;border:none;outline:none;
+        color:#e2e8f0;font-family:monospace;font-size:13px;
+      "/>
+      <button onclick="runCommand()" style="
+        padding:6px 14px;background:#6b21a8;color:#fff;
+        border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;
+      ">Run</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -63,7 +63,7 @@
   }
 
   .nav-brand-name span {
-    color: #6b21a8;
+    color: #9b4de0;
     text-shadow: 0 0 10px rgba(107,33,168,0.9), 0 0 22px rgba(107,33,168,0.5);
   }
 
@@ -298,18 +298,75 @@
     margin-left: 6px; font-size: 11.5px;
     color: var(--text-sub); font-weight: 600;
   }
+
+  .empty-row td {
+    text-align: center;
+    color: var(--text-sub);
+    font-size: 12.5px;
+    padding: 20px 16px;
+  }
+  .modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(29,10,58,0.45);
+  backdrop-filter: blur(4px);
+  z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--card-bg);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(45,16,80,0.22);
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 60px);
+  display: flex; flex-direction: column; overflow: hidden;
+  transform: translateY(20px) scale(0.97);
+  transition: transform 0.26s cubic-bezier(0.16,1,0.3,1);
+}
+
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--table-border);
+  flex-shrink: 0;
+}
+
+.modal-title {
+  font-family: 'League Spartan', sans-serif;
+  font-size: 1rem; font-weight: 800; color: var(--text);
+  border: 1.5px solid rgba(107,33,168,0.2);
+  border-radius: 8px; padding: 5px 12px;
+  background: rgba(107,33,168,0.04);
+}
+
+.modal-close {
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1.5px solid rgba(107,33,168,0.15);
+  background: transparent; color: var(--text-sub);
+  font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s, color 0.2s;
+}
+
+.modal-close:hover { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); color: #dc2626; }
 </style>
 </head>
 <body>
 
 <nav class="sidenav">
   <div class="nav-brand">
-    <img src="../inbentaryiconinverse2.png" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
+    <img src="{{ url_for('static', filename='inbentaryiconinverse2.png') }}" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
     <div class="nav-brand-name">in<span>BENTA</span>ry</div>
   </div>
 
   <div class="nav-links">
-    <a class="nav-item active" href="index.html">
+    <a class="nav-item active" href="">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
         <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
@@ -345,31 +402,32 @@
       </svg>
       Audit
     </a>
+    <a class="nav-item" onclick="openCLI()" style="cursor:pointer;">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+  </svg>
+  Terminal
+</a>
   </div>
 
   <div class="nav-bottom">
-    <div class="nav-logout">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-      </svg>
-      Log out
-    </div>
+    <div class="nav-logout" onclick="handleLogout()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </svg>
+  Log out
+</div>
   </div>
 </nav>
 
 <main class="main">
 
   <div class="topbar">
-    <h1 class="greeting">Hello, <span id="username">Rio</span>!</h1>
-    <div class="search-bar">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b6b8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-      </svg>
-      <input type="text" placeholder="Search…"/>
-    </div>
+    <h1 class="greeting">Hello, <span id="username"></span>!</h1>
   </div>
 
+  <!-- Low Stock -->
   <div class="card">
     <div class="card-header">
       <span class="card-title">Low Stock Products</span>
@@ -385,13 +443,8 @@
           <th>Reorder Level <span class="sort-icon">↕</span></th>
         </tr>
       </thead>
-      <tbody>
-        <tr><td>1</td><td>Piyaya</td><td>Pastries</td><td>₱63.00</td><td><span class="stock-badge stock-low">10</span></td><td>50</td></tr>
-        <tr><td>2</td><td>Barquillos</td><td>Pastries</td><td>₱45.00</td><td><span class="stock-badge stock-low">8</span></td><td>40</td></tr>
-        <tr><td>3</td><td>Canned Sardines</td><td>Canned Goods</td><td>₱28.00</td><td><span class="stock-badge stock-out">0</span></td><td>30</td></tr>
-        <tr><td>4</td><td>Basi (500ml)</td><td>Basi Goods</td><td>₱120.00</td><td><span class="stock-badge stock-low">5</span></td><td>20</td></tr>
-        <tr><td>5</td><td>Frozen Bangus</td><td>Frozen</td><td>₱95.00</td><td><span class="stock-badge stock-low">12</span></td><td>25</td></tr>
-        <tr><td>6</td><td>Empanada</td><td>Pastries</td><td>₱15.00</td><td><span class="stock-badge stock-out">0</span></td><td>50</td></tr>
+      <tbody id="lowStockBody">
+        <tr class="empty-row"><td colspan="6">Loading…</td></tr>
       </tbody>
     </table>
     <div class="card-footer">
@@ -401,6 +454,7 @@
 
   <div class="bottom-row">
 
+    <!-- Today's Transactions -->
     <div class="card">
       <div class="card-header">
         <span class="card-title">Today's Transactions</span>
@@ -414,12 +468,8 @@
             <th>Total Amount <span class="sort-icon">↕</span></th>
           </tr>
         </thead>
-        <tbody>
-          <tr><td>1</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 23:58:00 GMT</td><td>₱63.00</td></tr>
-          <tr><td>2</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 22:14:00 GMT</td><td>₱120.00</td></tr>
-          <tr><td>3</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 20:05:00 GMT</td><td>₱45.00</td></tr>
-          <tr><td>4</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 18:30:00 GMT</td><td>₱95.00</td></tr>
-          <tr><td>5</td><td>Rio</td><td style="font-size:11.5px;color:var(--text-sub)">Wed, 29 Apr 2026 16:47:00 GMT</td><td>₱28.00</td></tr>
+        <tbody id="transactionsBody">
+          <tr class="empty-row"><td colspan="4">Loading…</td></tr>
         </tbody>
       </table>
       <div class="card-footer">
@@ -427,29 +477,20 @@
       </div>
     </div>
 
+    <!-- Top Sales by Category -->
     <div class="card">
       <div class="card-header">
         <span class="card-title">Top Sales by Category</span>
       </div>
       <div class="pie-section">
-        <svg width="130" height="130" viewBox="0 0 130 130">
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#6b21a8" stroke-width="26"
-            stroke-dasharray="119.4 194.8" stroke-dashoffset="0" transform="rotate(-90 65 65)"/>
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#bf7eff" stroke-width="26"
-            stroke-dasharray="87.9 226.3" stroke-dashoffset="-119.4" transform="rotate(-90 65 65)"/>
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#e9d5ff" stroke-width="26"
-            stroke-dasharray="69.1 245.1" stroke-dashoffset="-207.3" transform="rotate(-90 65 65)"/>
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#d8b4fe" stroke-width="26"
-            stroke-dasharray="37.7 276.5" stroke-dashoffset="-276.4" transform="rotate(-90 65 65)"/>
+        <svg id="pieChart" width="130" height="130" viewBox="0 0 130 130">
+          <!-- rendered by JS -->
           <circle cx="65" cy="65" r="37" fill="white"/>
-          <text x="65" y="61" text-anchor="middle" font-family="League Spartan,sans-serif" font-size="14" font-weight="800" fill="#1a1a2e">38%</text>
+          <text id="pieTopPct" x="65" y="61" text-anchor="middle" font-family="League Spartan,sans-serif" font-size="14" font-weight="800" fill="#1a1a2e">—</text>
           <text x="65" y="74" text-anchor="middle" font-family="Manrope,sans-serif" font-size="8" fill="#6b6b8a">top cat.</text>
         </svg>
-        <div class="legend">
-          <div class="legend-item"><div class="legend-dot" style="background:#6b21a8"></div>Beverages<span class="legend-pct">38%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:#bf7eff"></div>Canned Goods<span class="legend-pct">28%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:#e9d5ff"></div>Basi Goods<span class="legend-pct">22%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:#d8b4fe"></div>Frozen<span class="legend-pct">12%</span></div>
+        <div class="legend" id="pieLegend">
+          <!-- rendered by JS -->
         </div>
       </div>
       <div class="card-footer">
@@ -461,9 +502,215 @@
 </main>
 
 <script>
+  // ── USERNAME ────────────────────────────────────────────────────────────────
   const storedName = localStorage.getItem('inbentary_username');
   if (storedName) document.getElementById('username').textContent = storedName;
-</script>
 
+  // ── PIE CHART COLORS ────────────────────────────────────────────────────────
+  const PIE_COLORS = ['#6b21a8', '#bf7eff', '#e9d5ff', '#d8b4fe', '#a855f7', '#7c3aed'];
+  const CIRCUMFERENCE = 2 * Math.PI * 50; // r=50 → ~314.16
+
+  // ── LOW STOCK ───────────────────────────────────────────────────────────────
+  async function loadLowStock() {
+    const tbody = document.getElementById('lowStockBody');
+    try {
+      const res  = await fetch('/api/dashboard/low-stock');
+      const data = await res.json();
+
+      if (!data.length) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No low stock products 🎉</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(p => {
+        const badgeClass = p.stock === 0 ? 'stock-out' : 'stock-low';
+        return `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.product}</td>
+            <td>${p.category}</td>
+            <td>₱${parseFloat(p.price).toFixed(2)}</td>
+            <td><span class="stock-badge ${badgeClass}">${p.stock}</span></td>
+            <td>${p.reorder_level}</td>
+          </tr>`;
+      }).join('');
+    } catch (e) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Failed to load data.</td></tr>';
+    }
+  }
+
+  // ── TODAY'S TRANSACTIONS ────────────────────────────────────────────────────
+  async function loadTransactions() {
+    const tbody = document.getElementById('transactionsBody');
+    try {
+      const res  = await fetch('/api/dashboard/todays-transactions');
+      const data = await res.json();
+
+      if (!data.length) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No transactions today.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(t => `
+        <tr>
+          <td>${t.id}</td>
+          <td>${t.user}</td>
+          <td style="font-size:11.5px;color:var(--text-sub)">${t.timestamp}</td>
+          <td>₱${parseFloat(t.total).toFixed(2)}</td>
+        </tr>`).join('');
+    } catch (e) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Failed to load data.</td></tr>';
+    }
+  }
+
+  // ── SALES BY CATEGORY (PIE) ─────────────────────────────────────────────────
+  async function loadSalesByCategory() {
+    const legend  = document.getElementById('pieLegend');
+    const topPct  = document.getElementById('pieTopPct');
+    const pieChart = document.getElementById('pieChart');
+
+    try {
+      const res  = await fetch('/api/dashboard/sales-by-category');
+      const data = await res.json();
+
+      if (!data.length) {
+        legend.innerHTML = '<div class="legend-item" style="color:var(--text-sub)">No sales data yet.</div>';
+        return;
+      }
+
+      // Build pie segments (limit to top 4 for readability, group rest as "Other")
+      const top4  = data.slice(0, 4);
+      const rest  = data.slice(4);
+      const categories = [...top4];
+      if (rest.length) {
+        const otherPct = rest.reduce((s, r) => s + r.percentage, 0);
+        categories.push({ category: 'Other', percentage: Math.round(otherPct * 10) / 10 });
+      }
+
+      // Remove old segments (keep the white inner circle + text)
+      pieChart.querySelectorAll('.pie-seg').forEach(el => el.remove());
+
+      let offset = 0;
+      const segEls = categories.map((cat, i) => {
+        const arc  = (cat.percentage / 100) * CIRCUMFERENCE;
+        const gap  = CIRCUMFERENCE - arc;
+        const color = PIE_COLORS[i] || '#c4b5fd';
+        const el   = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        el.setAttribute('class', 'pie-seg');
+        el.setAttribute('cx', 65);
+        el.setAttribute('cy', 65);
+        el.setAttribute('r', 50);
+        el.setAttribute('fill', 'none');
+        el.setAttribute('stroke', color);
+        el.setAttribute('stroke-width', 26);
+        el.setAttribute('stroke-dasharray', `${arc.toFixed(1)} ${gap.toFixed(1)}`);
+        el.setAttribute('stroke-dashoffset', (-offset).toFixed(1));
+        el.setAttribute('transform', 'rotate(-90 65 65)');
+        offset += arc;
+        return el;
+      });
+
+      // Insert segments before the white circle overlay
+      const whiteCircle = pieChart.querySelector('circle[fill="white"]');
+      segEls.forEach(el => pieChart.insertBefore(el, whiteCircle));
+
+      // Update centre label
+      topPct.textContent = `${categories[0].percentage}%`;
+
+      // Build legend
+      legend.innerHTML = categories.map((cat, i) => `
+        <div class="legend-item">
+          <div class="legend-dot" style="background:${PIE_COLORS[i] || '#c4b5fd'}"></div>
+          ${cat.category}<span class="legend-pct">${cat.percentage}%</span>
+        </div>`).join('');
+
+    } catch (e) {
+      legend.innerHTML = '<div class="legend-item" style="color:var(--text-sub)">Failed to load data.</div>';
+    }
+  }
+
+  async function handleLogout() {
+  await fetch('/api/logout', { method: 'POST' });
+  localStorage.removeItem('inbentary_username');
+  window.location.href = '/';
+}
+
+  function openCLI() {
+  document.getElementById('cliOverlay').classList.add('open');
+  document.getElementById('cliInput').focus();
+}
+
+function closeCLI() {
+  document.getElementById('cliOverlay').classList.remove('open');
+}
+
+const cliInput = document.getElementById('cliInput');
+if (cliInput) {
+  cliInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') runCommand();
+  });
+}
+
+async function runCommand() {
+  const input = document.getElementById('cliInput');
+  const output = document.getElementById('cliOutput');
+  const command = input.value.trim();
+  if (!command) return;
+
+  output.textContent += `$ ${command}\n`;
+  input.value = '';
+
+  try {
+    const res = await fetch('/api/cli', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ command })
+    });
+    const data = await res.json();
+    output.textContent += (data.output || data.error || 'No output.') + '\n\n';
+  } catch {
+    output.textContent += 'Error: Could not reach server.\n\n';
+  }
+
+  output.scrollTop = output.scrollHeight;
+}
+
+  // ── INIT ────────────────────────────────────────────────────────────────────
+  loadLowStock();
+  loadTransactions();
+  loadSalesByCategory();
+</script>
+<div class="modal-overlay" id="cliOverlay">
+  <div class="modal" style="width:600px;">
+    <div class="modal-header">
+      <div class="modal-title">Admin Terminal</div>
+      <button class="modal-close" onclick="closeCLI()">✕</button>
+    </div>
+    <div id="cliOutput" style="
+      padding:16px 20px;
+      background:#1a1a2e;
+      color:#e2e8f0;
+      font-size:13px;
+      height:320px;
+      overflow-y:auto;
+      white-space:pre-wrap;
+      font-family:monospace;
+    ">Welcome to inBENTAry Admin Terminal.
+Type 'help' for available commands.
+
+</div>
+    <div style="display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--table-border);background:#1a1a2e;">
+      <span style="color:#a855f7;font-family:monospace;font-size:13px;align-self:center;">$</span>
+      <input id="cliInput" type="text" placeholder="Enter command…" style="
+        flex:1;background:transparent;border:none;outline:none;
+        color:#e2e8f0;font-family:monospace;font-size:13px;
+      "/>
+      <button onclick="runCommand()" style="
+        padding:6px 14px;background:#6b21a8;color:#fff;
+        border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;
+      ">Run</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

@@ -63,7 +63,7 @@
   }
 
   .nav-brand-name span {
-    color: #6b21a8;
+    color: #9b4de0;
     text-shadow: 0 0 10px rgba(107,33,168,0.9), 0 0 22px rgba(107,33,168,0.5);
   }
 
@@ -169,7 +169,6 @@
 
   .search-bar input::placeholder { color: var(--text-sub); }
 
-  /* ── Log Transaction Button ── */
   .btn-log {
     display: flex;
     align-items: center;
@@ -258,6 +257,17 @@
     cursor: pointer;
   }
 
+  tbody tr.voided-row {
+    opacity: 0.6;
+  }
+
+  tbody tr.voided-row td {
+    text-decoration: line-through;
+    text-decoration-color: rgba(220,38,38,0.4);
+  }
+
+  tbody tr.voided-row td:last-child { text-decoration: none; }
+
   tbody tr:last-child { border-bottom: none; }
   tbody tr:hover { background: rgba(107,33,168,0.05); }
   tbody tr:hover td:first-child { color: var(--purple-accent); }
@@ -280,6 +290,36 @@
   tbody tr:hover td:last-child::after {
     color: var(--purple-accent);
     transform: translateX(3px);
+  }
+
+  /* Status badge in table */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .status-badge.badge-normal {
+    color: #15803d;
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.22);
+  }
+
+  .status-badge.badge-voided {
+    color: #dc2626;
+    background: rgba(239,68,68,0.09);
+    border: 1px solid rgba(239,68,68,0.22);
+  }
+
+  .status-badge.badge-flagged {
+    color: #b45309;
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.22);
   }
 
   .card-footer {
@@ -399,6 +439,7 @@
   }
 
   .modal-status.status-normal { color: #15803d; background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.25); }
+  .modal-status.status-voided { color: #dc2626; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); }
   .modal-status.status-flagged { color: #dc2626; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); }
 
   .modal-close {
@@ -510,10 +551,22 @@
     border-top: 1px solid var(--table-border);
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 12px;
     flex-shrink: 0;
     background: rgba(107,33,168,0.02);
+  }
+
+  .modal-footer-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .modal-total-label {
@@ -530,6 +583,141 @@
     font-weight: 800;
     color: var(--purple-accent);
     letter-spacing: -0.01em;
+  }
+
+  /* ── Void / Restore Buttons ── */
+  .btn-void {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border: 1.5px solid rgba(239,68,68,0.3);
+    border-radius: 9px;
+    background: rgba(239,68,68,0.06);
+    color: #dc2626;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-void:hover {
+    background: rgba(239,68,68,0.12);
+    border-color: rgba(239,68,68,0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-void:active { transform: translateY(0); }
+
+
+
+  /* ── Void Confirm Banner ── */
+  .void-confirm-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 22px;
+    background: rgba(239,68,68,0.07);
+    border-top: 1px solid rgba(239,68,68,0.18);
+    border-bottom: 1px solid rgba(239,68,68,0.18);
+    flex-shrink: 0;
+    animation: fadeUp 0.18s ease both;
+  }
+
+  .void-confirm-banner.visible {
+    display: flex;
+  }
+
+  .void-confirm-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #dc2626;
+  }
+
+  .void-confirm-text span {
+    font-weight: 400;
+    color: var(--text-sub);
+    display: block;
+    font-size: 11.5px;
+    margin-top: 1px;
+  }
+
+  .void-confirm-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn-confirm-void {
+    padding: 7px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #dc2626;
+    color: #fff;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-confirm-void:hover { background: #b91c1c; }
+
+  .btn-cancel-void {
+    padding: 7px 15px;
+    border: 1.5px solid rgba(107,33,168,0.15);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-sub);
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .btn-cancel-void:hover { background: rgba(107,33,168,0.05); color: var(--text); }
+
+  /* voided overlay on modal table */
+  .modal-voided-overlay {
+    display: none;
+    padding: 18px 22px;
+    background: rgba(239,68,68,0.04);
+    border-bottom: 1px solid rgba(239,68,68,0.12);
+    flex-shrink: 0;
+  }
+
+  .modal-voided-overlay.visible {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-voided-icon {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: rgba(239,68,68,0.12);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    color: #dc2626;
+  }
+
+  .modal-voided-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #dc2626;
+  }
+
+  .modal-voided-text span {
+    font-weight: 400;
+    color: var(--text-sub);
+    font-size: 11.5px;
+    display: block;
+    margin-top: 1px;
   }
 
   /* ── LOG TRANSACTION MODAL ── */
@@ -585,7 +773,6 @@
 
   .form-input::placeholder { color: var(--text-sub); }
 
-  /* ── Line items builder ── */
   .items-section-label {
     font-size: 11px;
     font-weight: 700;
@@ -709,7 +896,6 @@
   .btn-submit:hover { background: #7c3aed; box-shadow: 0 4px 16px rgba(107,33,168,0.4); transform: translateY(-1px); }
   .btn-submit:active { transform: translateY(0); }
 
-  /* column header row for line items */
   .line-items-header {
     display: grid;
     grid-template-columns: 1fr 70px 80px 28px;
@@ -725,7 +911,6 @@
     color: var(--text-sub);
   }
 
-  /* ── Autocomplete ── */
   .autocomplete-wrap {
     position: relative;
     flex: 1;
@@ -795,6 +980,28 @@
       </div>
       <button class="modal-close" id="modalClose">✕</button>
     </div>
+
+    <!-- Voided notice bar (visible only when voided) -->
+    <div class="modal-voided-overlay" id="modalVoidedOverlay">
+      <div class="modal-voided-icon">⊘</div>
+      <div class="modal-voided-text">
+        This transaction has been voided
+        <span>It is kept for audit purposes but is no longer considered active.</span>
+      </div>
+    </div>
+
+    <!-- Void confirmation banner -->
+    <div class="void-confirm-banner" id="voidConfirmBanner">
+      <div class="void-confirm-text">
+        Void this transaction?
+        <span>This will mark it as voided. This action is irreversible.</span>
+      </div>
+      <div class="void-confirm-actions">
+        <button class="btn-cancel-void" id="btnCancelVoid">Cancel</button>
+        <button class="btn-confirm-void" id="btnConfirmVoid">Yes, Void It</button>
+      </div>
+    </div>
+
     <div class="modal-meta" id="modalMeta"></div>
     <div class="modal-table-wrap">
       <table class="modal-table">
@@ -811,8 +1018,17 @@
       </table>
     </div>
     <div class="modal-footer">
-      <span class="modal-total-label">Total Amount:</span>
-      <span class="modal-total-value" id="modalTotal">₱0.00</span>
+      <div class="modal-footer-left">
+        <button class="btn-void" id="btnVoid" title="Void this transaction">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          Void Transaction
+        </button>
+
+      </div>
+      <div class="modal-footer-right">
+        <span class="modal-total-label">Total Amount:</span>
+        <span class="modal-total-value" id="modalTotal">₱0.00</span>
+      </div>
     </div>
   </div>
 </div>
@@ -858,54 +1074,70 @@
 
 <nav class="sidenav">
   <div class="nav-brand">
-    <img src="../inbentaryiconinverse.png" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
+    <img src="{{ url_for('static', filename='inbentaryiconinverse2.png') }}" alt="inBENTAry" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;"/>
     <div class="nav-brand-name">in<span>BENTA</span>ry</div>
   </div>
 
   <div class="nav-links">
-    <a class="nav-item" href="dashboard.html">
+    <a class="nav-item" href="admindashboard.html">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
         <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
       </svg>
       Dashboard
     </a>
-    <a class="nav-item" href="products.html">
+    <a class="nav-item" href="adminProducts.html">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
       </svg>
       Products
     </a>
-    <a class="nav-item active" href="transactions.html">
+    <a class="nav-item active" href="adminTransactions.html">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
       </svg>
       Log Transactions
     </a>
-    <a class="nav-item" href="report.html">
+    <a class="nav-item" href="adminReport.html">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
         <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
       </svg>
       Report and Analytics
     </a>
+    <a class="nav-item" href="adminAudit.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>
+      Audit
+    </a>
+    <a class="nav-item" onclick="openCLI()" style="cursor:pointer;">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+  </svg>
+  Terminal
+</a>
   </div>
 
   <div class="nav-bottom">
-    <div class="nav-logout">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-      </svg>
-      Log out
-    </div>
+    <div class="nav-logout" onclick="handleLogout()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </svg>
+  Log out
+</div>
   </div>
 </nav>
 
 <main class="main">
 
   <div class="topbar">
-    <h1 class="greeting">Hello, <span id="username">Rio</span>!</h1>
+    <h1 class="greeting">Transactions</h1>
     <div class="topbar-right">
       <div class="search-bar">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b6b8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -931,6 +1163,7 @@
             <th data-col="user">User <span class="sort-icon">↕</span></th>
             <th data-col="timestamp">Timestamp <span class="sort-icon">↕</span></th>
             <th data-col="total">Total Amount <span class="sort-icon">↕</span></th>
+            <th data-col="status">Status <span class="sort-icon">↕</span></th>
           </tr>
         </thead>
         <tbody id="txTable"></tbody>
@@ -947,126 +1180,36 @@
 
 <script>
   /* ── Product catalog ── */
-  const PRODUCTS = [
-    { name: 'Piyaya',           price: 63.00 },
-    { name: 'Basi (500ml)',     price: 120.00 },
-    { name: 'Basi (1L)',        price: 220.00 },
-    { name: 'Barquillos',       price: 45.00 },
-    { name: 'Frozen Bangus',    price: 95.00 },
-    { name: 'Frozen Tilapia',   price: 70.00 },
-    { name: 'Canned Sardines',  price: 28.00 },
-    { name: 'Canned Tuna',      price: 38.00 },
-    { name: 'Longganisa',       price: 85.00 },
-    { name: 'Dinuguan',         price: 55.00 },
-    { name: 'Buko Juice',       price: 35.00 },
-    { name: 'Empanada',         price: 15.00 },
-    { name: 'Tupig',            price: 20.00 },
-    { name: 'Tinapay',          price: 10.00 },
-    { name: 'Salabat',          price: 25.00 },
-  ];
-
-  /* ── Transaction data ── */
-  const transactions = [
-    {
-      id: 1, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 23:58:00 GMT', total: 63.00, status: 'Normal',
-      items: [{ id: 12, name: 'Piyaya', amount: 1, price: 63.00 }]
-    },
-    {
-      id: 2, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 22:14:00 GMT', total: 120.00, status: 'Normal',
-      items: [{ id: 13, name: 'Basi (500ml)', amount: 1, price: 120.00 }]
-    },
-    {
-      id: 3, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 20:05:00 GMT', total: 45.00, status: 'Normal',
-      items: [{ id: 14, name: 'Barquillos', amount: 1, price: 45.00 }]
-    },
-    {
-      id: 4, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 18:30:00 GMT', total: 95.00, status: 'Normal',
-      items: [{ id: 15, name: 'Frozen Bangus', amount: 1, price: 95.00 }]
-    },
-    {
-      id: 5, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 16:47:00 GMT', total: 28.00, status: 'Normal',
-      items: [{ id: 16, name: 'Canned Sardines', amount: 1, price: 28.00 }]
-    },
-    {
-      id: 6, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 15:20:00 GMT', total: 220.00, status: 'Normal',
-      items: [{ id: 17, name: 'Basi (1L)', amount: 1, price: 220.00 }]
-    },
-    {
-      id: 7, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 13:55:00 GMT', total: 105.00, status: 'Normal',
-      items: [
-        { id: 18, name: 'Buko Juice', amount: 2, price: 35.00 },
-        { id: 19, name: 'Empanada', amount: 2, price: 15.00 },
-        { id: 20, name: 'Tupig', amount: 1, price: 20.00 },
-      ]
-    },
-    {
-      id: 8, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 12:10:00 GMT', total: 85.00, status: 'Normal',
-      items: [{ id: 21, name: 'Longganisa', amount: 1, price: 85.00 }]
-    },
-    {
-      id: 9, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 10:33:00 GMT', total: 55.00, status: 'Normal',
-      items: [{ id: 22, name: 'Dinuguan', amount: 1, price: 55.00 }]
-    },
-    {
-      id: 10, user: 'Rio', timestamp: 'Wed, 29 Apr 2026 09:01:00 GMT', total: 75.00, status: 'Normal',
-      items: [
-        { id: 23, name: 'Salabat', amount: 2, price: 25.00 },
-        { id: 24, name: 'Tinapay', amount: 2, price: 10.00 },
-        { id: 25, name: 'Tupig', amount: 1, price: 20.00 },
-      ]
-    },
-    {
-      id: 11, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 23:44:00 GMT', total: 10.00, status: 'Normal',
-      items: [{ id: 26, name: 'Tinapay', amount: 1, price: 10.00 }]
-    },
-    {
-      id: 12, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 21:17:00 GMT', total: 38.00, status: 'Normal',
-      items: [{ id: 27, name: 'Canned Tuna', amount: 1, price: 38.00 }]
-    },
-    {
-      id: 13, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 19:05:00 GMT', total: 20.00, status: 'Normal',
-      items: [{ id: 28, name: 'Tupig', amount: 1, price: 20.00 }]
-    },
-    {
-      id: 14, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 17:30:00 GMT', total: 70.00, status: 'Normal',
-      items: [{ id: 29, name: 'Frozen Tilapia', amount: 1, price: 70.00 }]
-    },
-    {
-      id: 15, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 15:48:00 GMT', total: 63.00, status: 'Normal',
-      items: [{ id: 30, name: 'Piyaya', amount: 1, price: 63.00 }]
-    },
-    {
-      id: 16, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 14:02:00 GMT', total: 45.00, status: 'Normal',
-      items: [{ id: 31, name: 'Barquillos', amount: 1, price: 45.00 }]
-    },
-    {
-      id: 17, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 11:20:00 GMT', total: 120.00, status: 'Normal',
-      items: [{ id: 32, name: 'Basi (500ml)', amount: 1, price: 120.00 }]
-    },
-    {
-      id: 18, user: 'Rio', timestamp: 'Tue, 28 Apr 2026 09:55:00 GMT', total: 95.00, status: 'Normal',
-      items: [{ id: 33, name: 'Frozen Bangus', amount: 1, price: 95.00 }]
-    },
-  ];
+  let PRODUCTS = [];
+  let transactions = [];
 
   let currentPage = 1;
   const PER_PAGE = 15;
   let sortCol = 'id';
   let sortDir = 1;
+  let activeModalId = null;
 
-  const storedName = localStorage.getItem('inbentary_username');
-  if (storedName) document.getElementById('username').textContent = storedName;
 
   /* ── Table render ── */
   function getFiltered() {
     const q = document.getElementById('searchInput').value.toLowerCase();
     return transactions
-      .filter(t => !q || t.user.toLowerCase().includes(q) || t.timestamp.toLowerCase().includes(q) || String(t.id).includes(q))
+      .filter(t => !q || t.user.toLowerCase().includes(q) || t.timestamp.toLowerCase().includes(q) || String(t.id).includes(q) || t.status.toLowerCase().includes(q))
       .sort((a, b) => {
         let av = a[sortCol], bv = b[sortCol];
         if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
         return av < bv ? -sortDir : av > bv ? sortDir : 0;
       });
+  }
+
+  function statusBadge(status) {
+    const map = {
+      'Normal':  { cls: 'badge-normal',  dot: '●', label: 'Normal' },
+      'Voided':  { cls: 'badge-voided',  dot: '⊘', label: 'Voided' },
+      'Flagged': { cls: 'badge-flagged', dot: '⚑', label: 'Flagged' },
+    };
+    const s = map[status] || map['Normal'];
+    return `<span class="status-badge ${s.cls}">${s.dot} ${s.label}</span>`;
   }
 
   function render() {
@@ -1084,11 +1227,12 @@
       empty.style.display = 'block';
     } else {
       empty.style.display = 'none';
-      tbody.innerHTML = slice.map(t => `<tr data-id="${t.id}">
+      tbody.innerHTML = slice.map(t => `<tr data-id="${t.id}" class="${t.status === 'Voided' ? 'voided-row' : ''}">
         <td>${t.id}</td>
         <td style="font-weight:600">${t.user}</td>
         <td style="color:var(--text-sub);font-size:11.5px">${t.timestamp}</td>
-        <td>₱${t.total.toFixed(2)}</td>
+        <td style="${t.status === 'Voided' ? 'color:var(--text-sub);' : ''}">₱${t.total.toFixed(2)}</td>
+        <td>${statusBadge(t.status)}</td>
       </tr>`).join('');
 
       tbody.querySelectorAll('tr').forEach(row => {
@@ -1146,6 +1290,7 @@
   function openModal(id) {
     const tx = transactions.find(t => t.id === id);
     if (!tx) return;
+    activeModalId = id;
 
     document.getElementById('modalTitle').textContent = `Transaction Details : ID ${tx.id}`;
 
@@ -1153,7 +1298,17 @@
     statusEl.textContent = `Status: ${tx.status}`;
     statusEl.className = 'modal-status status-' + tx.status.toLowerCase();
 
-    // Total item count (sum of all amounts)
+    // Voided notice bar
+    const voidedOverlay = document.getElementById('modalVoidedOverlay');
+    voidedOverlay.classList.toggle('visible', tx.status === 'Voided');
+
+    // Void button visibility — hide if already voided
+    const btnVoid = document.getElementById('btnVoid');
+    btnVoid.style.display = tx.status === 'Voided' ? 'none' : 'flex';
+
+    // Hide confirm banner when opening
+    document.getElementById('voidConfirmBanner').classList.remove('visible');
+
     const totalItems = tx.items.reduce((sum, item) => sum + item.amount, 0);
 
     document.getElementById('modalMeta').innerHTML = `
@@ -1191,12 +1346,46 @@
   function closeModal() {
     document.getElementById('modalOverlay').classList.remove('open');
     document.body.style.overflow = '';
+    document.getElementById('voidConfirmBanner').classList.remove('visible');
+    activeModalId = null;
   }
 
   document.getElementById('modalClose').addEventListener('click', closeModal);
   document.getElementById('modalOverlay').addEventListener('click', e => {
     if (e.target === document.getElementById('modalOverlay')) closeModal();
   });
+
+  /* ── Void logic ── */
+  document.getElementById('btnVoid').addEventListener('click', () => {
+    document.getElementById('voidConfirmBanner').classList.add('visible');
+  });
+
+  document.getElementById('btnCancelVoid').addEventListener('click', () => {
+    document.getElementById('voidConfirmBanner').classList.remove('visible');
+  });
+
+document.getElementById('btnConfirmVoid').addEventListener('click', async () => {
+    if (activeModalId === null) return;
+
+    try {
+        const res  = await fetch(`/api/transactions/${activeModalId}/void`, { method: 'PUT' });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.message);
+
+        // Update local state so the table re-renders immediately
+        const tx = transactions.find(t => t.id === activeModalId);
+        if (tx) tx.status = 'Voided';
+
+        render();
+        document.getElementById('voidConfirmBanner').classList.remove('visible');
+        openModal(activeModalId);
+    } catch (e) {
+        alert('Error: ' + e.message);
+        document.getElementById('voidConfirmBanner').classList.remove('visible');
+    }
+});
+
+
 
   /* ── Log Transaction Modal ── */
   let lineItemCounter = 0;
@@ -1260,6 +1449,7 @@
     function selectProduct(p) {
       nameInput.value = p.name;
       row.dataset.price = p.price;
+      row.dataset.productId = p.id;
       row.querySelector('.item-price-display').textContent = '₱' + p.price.toFixed(2);
       hideDropdown();
       updateRunningTotal();
@@ -1273,7 +1463,6 @@
     });
 
     nameInput.addEventListener('focus', () => showDropdown(nameInput.value));
-
     nameInput.addEventListener('blur', () => setTimeout(hideDropdown, 120));
 
     nameInput.addEventListener('keydown', e => {
@@ -1339,45 +1528,164 @@
   });
   document.getElementById('btnAddItem').addEventListener('click', addLineItem);
 
-  document.getElementById('logSubmitBtn').addEventListener('click', () => {
-    const user = localStorage.getItem('inbentary_username') || 'Rio';
+  // REMOVE the old one and replace with:
+document.getElementById('logSubmitBtn').addEventListener('click', async () => {
     const rows = document.querySelectorAll('#lineItemsList .line-item-row');
     const items = [];
     let valid = true;
 
     rows.forEach(row => {
-      const name = row.querySelector('.item-name').value.trim();
-      const qty = parseInt(row.querySelector('.item-qty').value) || 0;
-      const price = parseFloat(row.dataset.price) || 0;
-      if (!name || qty <= 0 || price === 0) { valid = false; return; }
-      items.push({ id: Date.now() + Math.random(), name, amount: qty, price });
+        const name      = row.querySelector('.item-name').value.trim();
+        const qty       = parseInt(row.querySelector('.item-qty').value) || 0;
+        const price     = parseFloat(row.dataset.price) || 0;
+        const productId = parseInt(row.dataset.productId) || 0;
+
+        if (!name || qty <= 0 || price === 0 || !productId) {
+            valid = false;
+            return;
+        }
+        items.push({ product_id: productId, quantity: qty });
     });
 
     if (!valid || items.length === 0) {
-      alert('Please select a product from the list for each item before saving.');
-      return;
+        alert('Please select a product from the list for each item before saving.');
+        return;
     }
 
-    const total = items.reduce((s, i) => s + i.amount * i.price, 0);
-    const newId = transactions.length > 0 ? Math.max(...transactions.map(t => t.id)) + 1 : 1;
-    const now = new Date().toUTCString();
+    try {
+        const res  = await fetch('/api/transactions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items })
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.message);
 
-    transactions.unshift({ id: newId, user, timestamp: now, total, status: 'Normal', items });
-
-    closeLogModal();
-    currentPage = 1;
-    render();
-  });
+        closeLogModal();
+        currentPage = 1;
+        await loadTransactions();
+    } catch (e) {
+        alert('Error: ' + e.message);
+    }
+});
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (document.getElementById('voidConfirmBanner').classList.contains('visible')) {
+        document.getElementById('voidConfirmBanner').classList.remove('visible');
+        return;
+      }
       closeModal();
       closeLogModal();
     }
   });
 
-  render();
-</script>
+  async function init() {
+    await loadProducts();
+    await loadTransactions();
+}
+async function loadProducts() {
+    try {
+        const res  = await fetch('/api/products');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message);
+        PRODUCTS = data.map(p => ({ name: p.product_name, price: parseFloat(p.price), id: p.product_id }));
+    } catch (e) {
+        console.error('Failed to load products:', e);
+    }
+}
 
+async function loadTransactions() {
+    try {
+        const res  = await fetch('/api/transactions');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message);
+        transactions = data;
+        render();
+    } catch (e) {
+        console.error('Failed to load transactions:', e);
+    }
+}
+
+ async function handleLogout() {
+  await fetch('/api/logout', { method: 'POST' });
+  localStorage.removeItem('inbentary_username');
+  window.location.href = '/';
+}
+
+function openCLI() {
+  document.getElementById('cliOverlay').classList.add('open');
+  document.getElementById('cliInput').focus();
+}
+
+function closeCLI() {
+  document.getElementById('cliOverlay').classList.remove('open');
+}
+
+const cliInput = document.getElementById('cliInput');
+if (cliInput) {
+  cliInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') runCommand();
+  });
+}
+
+async function runCommand() {
+  const input = document.getElementById('cliInput');
+  const output = document.getElementById('cliOutput');
+  const command = input.value.trim();
+  if (!command) return;
+
+  output.textContent += `$ ${command}\n`;
+  input.value = '';
+
+  try {
+    const res = await fetch('/api/cli', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ command })
+    });
+    const data = await res.json();
+    output.textContent += (data.output || data.error || 'No output.') + '\n\n';
+  } catch {
+    output.textContent += 'Error: Could not reach server.\n\n';
+  }
+
+  output.scrollTop = output.scrollHeight;
+}
+
+init();
+</script>
+<div class="modal-overlay" id="cliOverlay">
+  <div class="modal" style="width:600px;">
+    <div class="modal-header">
+      <div class="modal-title">Admin Terminal</div>
+      <button class="modal-close" onclick="closeCLI()">✕</button>
+    </div>
+    <div id="cliOutput" style="
+      padding:16px 20px;
+      background:#1a1a2e;
+      color:#e2e8f0;
+      font-size:13px;
+      height:320px;
+      overflow-y:auto;
+      white-space:pre-wrap;
+      font-family:monospace;
+    ">Welcome to inBENTAry Admin Terminal.
+Type 'help' for available commands.
+
+</div>
+    <div style="display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--table-border);background:#1a1a2e;">
+      <span style="color:#a855f7;font-family:monospace;font-size:13px;align-self:center;">$</span>
+      <input id="cliInput" type="text" placeholder="Enter command…" style="
+        flex:1;background:transparent;border:none;outline:none;
+        color:#e2e8f0;font-family:monospace;font-size:13px;
+      "/>
+      <button onclick="runCommand()" style="
+        padding:6px 14px;background:#6b21a8;color:#fff;
+        border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;
+      ">Run</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
