@@ -1189,10 +1189,10 @@
   let sortDir = 1;
   let activeModalId = null;
 
-
   /* ── Table render ── */
   function getFiltered() {
-    const q = document.getElementById('searchInput').value.toLowerCase();
+    const searchEl = document.getElementById('searchInput');
+    const q = searchEl ? searchEl.value.toLowerCase() : '';
     return transactions
       .filter(t => !q || t.user.toLowerCase().includes(q) || t.timestamp.toLowerCase().includes(q) || String(t.id).includes(q) || t.status.toLowerCase().includes(q))
       .sort((a, b) => {
@@ -1222,12 +1222,14 @@
     const tbody = document.getElementById('txTable');
     const empty = document.getElementById('emptyState');
 
+    if (!tbody) return;
+
     if (slice.length === 0) {
       tbody.innerHTML = '';
-      empty.style.display = 'block';
+      if (empty) empty.style.display = 'block';
     } else {
-      empty.style.display = 'none';
-      tbody.innerHTML = slice.map(t => `<tr data-id="${t.id}" class="${t.status === 'Voided' ? 'voided-row' : ''}">
+      if (empty) empty.style.display = 'none';
+      tbody.innerHTML = slice.map(t => `<tr data-id="${t.id}" class="${t.status === 'Voided' ? 'voided-row' : ''}" style="cursor:pointer">
         <td>${t.id}</td>
         <td style="font-weight:600">${t.user}</td>
         <td style="color:var(--text-sub);font-size:11.5px">${t.timestamp}</td>
@@ -1242,9 +1244,21 @@
 
     const start = total === 0 ? 0 : (currentPage - 1) * PER_PAGE + 1;
     const end = Math.min(currentPage * PER_PAGE, total);
-    document.getElementById('pageInfo').textContent = `Showing ${start}–${end} of ${total} transactions`;
+    const pageInfo = document.getElementById('pageInfo');
+    if (pageInfo) pageInfo.textContent = `Showing ${start}–${end} of ${total} transactions`;
 
+    renderPagination(totalPages);
+
+    document.querySelectorAll('thead th[data-col]').forEach(th => {
+      th.classList.toggle('sorted', th.dataset.col === sortCol);
+      const icon = th.querySelector('.sort-icon');
+      if (icon) icon.textContent = th.dataset.col === sortCol ? (sortDir === 1 ? '↑' : '↓') : '↕';
+    });
+  }
+
+  function renderPagination(totalPages) {
     const pag = document.getElementById('pagination');
+    if (!pag) return;
     pag.innerHTML = '';
 
     const addPageBtn = (label, page, disabled, active) => {
@@ -1267,24 +1281,7 @@
       }
     }
     addPageBtn('›', currentPage + 1, currentPage === totalPages, false);
-
-    document.querySelectorAll('thead th[data-col]').forEach(th => {
-      th.classList.toggle('sorted', th.dataset.col === sortCol);
-      const icon = th.querySelector('.sort-icon');
-      icon.textContent = th.dataset.col === sortCol ? (sortDir === 1 ? '↑' : '↓') : '↕';
-    });
   }
-
-  document.querySelectorAll('thead th[data-col]').forEach(th => {
-    th.addEventListener('click', () => {
-      if (sortCol === th.dataset.col) sortDir *= -1;
-      else { sortCol = th.dataset.col; sortDir = 1; }
-      currentPage = 1;
-      render();
-    });
-  });
-
-  document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; render(); });
 
   /* ── View Modal ── */
   function openModal(id) {
@@ -1293,52 +1290,27 @@
     activeModalId = id;
 
     document.getElementById('modalTitle').textContent = `Transaction Details : ID ${tx.id}`;
-
     const statusEl = document.getElementById('modalStatus');
     statusEl.textContent = `Status: ${tx.status}`;
     statusEl.className = 'modal-status status-' + tx.status.toLowerCase();
 
-    // Voided notice bar
-    const voidedOverlay = document.getElementById('modalVoidedOverlay');
-    voidedOverlay.classList.toggle('visible', tx.status === 'Voided');
-
-    // Void button visibility — hide if already voided
-    const btnVoid = document.getElementById('btnVoid');
-    btnVoid.style.display = tx.status === 'Voided' ? 'none' : 'flex';
-
-    // Hide confirm banner when opening
+    document.getElementById('modalVoidedOverlay').classList.toggle('visible', tx.status === 'Voided');
+    document.getElementById('btnVoid').style.display = tx.status === 'Voided' ? 'none' : 'flex';
     document.getElementById('voidConfirmBanner').classList.remove('visible');
 
     const totalItems = tx.items.reduce((sum, item) => sum + item.amount, 0);
-
     document.getElementById('modalMeta').innerHTML = `
-      <div class="modal-meta-item">
-        <span class="modal-meta-label">User</span>
-        <span class="modal-meta-value">${tx.user}</span>
-      </div>
-      <div class="modal-meta-item">
-        <span class="modal-meta-label">Timestamp</span>
-        <span class="modal-meta-value">${tx.timestamp}</span>
-      </div>
-      <div class="modal-meta-item">
-        <span class="modal-meta-label">Items</span>
-        <span class="modal-meta-value">${totalItems} item${totalItems !== 1 ? 's' : ''}</span>
-      </div>
+      <div class="modal-meta-item"><span class="modal-meta-label">User</span><span class="modal-meta-value">${tx.user}</span></div>
+      <div class="modal-meta-item"><span class="modal-meta-label">Timestamp</span><span class="modal-meta-value">${tx.timestamp}</span></div>
+      <div class="modal-meta-item"><span class="modal-meta-label">Items</span><span class="modal-meta-value">${totalItems} item${totalItems !== 1 ? 's' : ''}</span></div>
     `;
 
     document.getElementById('modalTableBody').innerHTML = tx.items.map(item => {
       const subtotal = item.amount * item.price;
-      return `<tr>
-        <td>${item.id}</td>
-        <td style="font-weight:600">${item.name}</td>
-        <td>${item.amount}</td>
-        <td>₱${item.price.toFixed(2)}</td>
-        <td style="font-weight:700;color:var(--purple-accent)">₱${subtotal.toFixed(2)}</td>
-      </tr>`;
+      return `<tr><td>${item.id}</td><td style="font-weight:600">${item.name}</td><td>${item.amount}</td><td>₱${item.price.toFixed(2)}</td><td style="font-weight:700;color:var(--purple-accent)">₱${subtotal.toFixed(2)}</td></tr>`;
     }).join('');
 
     document.getElementById('modalTotal').textContent = '₱' + tx.total.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
     document.getElementById('modalOverlay').classList.add('open');
     document.body.style.overflow = 'hidden';
   }
@@ -1350,48 +1322,12 @@
     activeModalId = null;
   }
 
-  document.getElementById('modalClose').addEventListener('click', closeModal);
-  document.getElementById('modalOverlay').addEventListener('click', e => {
-    if (e.target === document.getElementById('modalOverlay')) closeModal();
-  });
-
-  /* ── Void logic ── */
-  document.getElementById('btnVoid').addEventListener('click', () => {
-    document.getElementById('voidConfirmBanner').classList.add('visible');
-  });
-
-  document.getElementById('btnCancelVoid').addEventListener('click', () => {
-    document.getElementById('voidConfirmBanner').classList.remove('visible');
-  });
-
-document.getElementById('btnConfirmVoid').addEventListener('click', async () => {
-    if (activeModalId === null) return;
-
-    try {
-        const res  = await fetch(`/api/transactions/${activeModalId}/void`, { method: 'PUT' });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.message);
-
-        // Update local state so the table re-renders immediately
-        const tx = transactions.find(t => t.id === activeModalId);
-        if (tx) tx.status = 'Voided';
-
-        render();
-        document.getElementById('voidConfirmBanner').classList.remove('visible');
-        openModal(activeModalId);
-    } catch (e) {
-        alert('Error: ' + e.message);
-        document.getElementById('voidConfirmBanner').classList.remove('visible');
-    }
-});
-
-
-
-  /* ── Log Transaction Modal ── */
+  /* ── Log Transaction Modal Helpers ── */
   let lineItemCounter = 0;
 
   function addLineItem() {
     const list = document.getElementById('lineItemsList');
+    if (!list) return;
     const rowId = ++lineItemCounter;
     const row = document.createElement('div');
     row.className = 'line-item-row';
@@ -1410,80 +1346,16 @@ document.getElementById('btnConfirmVoid').addEventListener('click', async () => 
 
     const nameInput = row.querySelector('.item-name');
     const dropdown = row.querySelector('.autocomplete-dropdown');
-    let highlightIdx = -1;
-
-    function showDropdown(query) {
-      const q = query.toLowerCase();
-      const matches = q
-        ? PRODUCTS.filter(p => p.name.toLowerCase().includes(q))
-        : PRODUCTS;
-
-      dropdown.innerHTML = '';
-      highlightIdx = -1;
-
-      if (matches.length === 0) {
-        dropdown.innerHTML = '<div class="autocomplete-empty">No products found</div>';
-        dropdown.style.display = 'block';
-        return;
-      }
-
-      matches.forEach((p, i) => {
-        const opt = document.createElement('div');
-        opt.className = 'autocomplete-option';
-        opt.innerHTML = `<span class="autocomplete-option-name">${p.name}</span><span class="autocomplete-option-price">₱${p.price.toFixed(2)}</span>`;
-        opt.addEventListener('mousedown', e => {
-          e.preventDefault();
-          selectProduct(p);
-        });
-        dropdown.appendChild(opt);
-      });
-
-      dropdown.style.display = 'block';
-    }
-
-    function hideDropdown() {
-      dropdown.style.display = 'none';
-      highlightIdx = -1;
-    }
-
-    function selectProduct(p) {
-      nameInput.value = p.name;
-      row.dataset.price = p.price;
-      row.dataset.productId = p.id;
-      row.querySelector('.item-price-display').textContent = '₱' + p.price.toFixed(2);
-      hideDropdown();
-      updateRunningTotal();
-    }
-
+    
     nameInput.addEventListener('input', () => {
       row.dataset.price = '0';
       row.querySelector('.item-price-display').textContent = '—';
-      showDropdown(nameInput.value);
+      showDropdown(nameInput.value, dropdown, row, nameInput);
       updateRunningTotal();
     });
 
-    nameInput.addEventListener('focus', () => showDropdown(nameInput.value));
-    nameInput.addEventListener('blur', () => setTimeout(hideDropdown, 120));
-
-    nameInput.addEventListener('keydown', e => {
-      const opts = dropdown.querySelectorAll('.autocomplete-option');
-      if (!opts.length) return;
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        highlightIdx = Math.min(highlightIdx + 1, opts.length - 1);
-        opts.forEach((o, i) => o.classList.toggle('highlighted', i === highlightIdx));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        highlightIdx = Math.max(highlightIdx - 1, 0);
-        opts.forEach((o, i) => o.classList.toggle('highlighted', i === highlightIdx));
-      } else if (e.key === 'Enter' && highlightIdx >= 0) {
-        e.preventDefault();
-        const match = PRODUCTS.filter(p => p.name.toLowerCase().includes(nameInput.value.toLowerCase()));
-        if (match[highlightIdx]) selectProduct(match[highlightIdx]);
-      } else if (e.key === 'Escape') {
-        hideDropdown();
-      }
-    });
+    nameInput.addEventListener('focus', () => showDropdown(nameInput.value, dropdown, row, nameInput));
+    nameInput.addEventListener('blur', () => setTimeout(() => dropdown.style.display = 'none', 120));
 
     row.querySelector('.btn-remove-item').addEventListener('click', () => {
       row.remove();
@@ -1491,9 +1363,32 @@ document.getElementById('btnConfirmVoid').addEventListener('click', async () => 
     });
 
     row.querySelector('.item-qty').addEventListener('input', updateRunningTotal);
-
     list.appendChild(row);
     nameInput.focus();
+  }
+
+  function showDropdown(query, dropdown, row, nameInput) {
+    const q = query.toLowerCase();
+    const matches = q ? PRODUCTS.filter(p => p.name.toLowerCase().includes(q)) : PRODUCTS;
+    dropdown.innerHTML = '';
+    if (matches.length === 0) {
+      dropdown.innerHTML = '<div class="autocomplete-empty">No products found</div>';
+    } else {
+      matches.forEach(p => {
+        const opt = document.createElement('div');
+        opt.className = 'autocomplete-option';
+        opt.innerHTML = `<span>${p.name}</span><span>₱${p.price.toFixed(2)}</span>`;
+        opt.onmousedown = () => {
+          nameInput.value = p.name;
+          row.dataset.price = p.price;
+          row.dataset.productId = p.id;
+          row.querySelector('.item-price-display').textContent = '₱' + p.price.toFixed(2);
+          updateRunningTotal();
+        };
+        dropdown.appendChild(opt);
+      });
+    }
+    dropdown.style.display = 'block';
   }
 
   function updateRunningTotal() {
@@ -1503,187 +1398,140 @@ document.getElementById('btnConfirmVoid').addEventListener('click', async () => 
       const price = parseFloat(row.dataset.price) || 0;
       total += qty * price;
     });
-    document.getElementById('logRunningTotal').textContent = '₱' + total.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const totalEl = document.getElementById('logRunningTotal');
+    if (totalEl) totalEl.textContent = '₱' + total.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  function openLogModal() {
-    document.getElementById('lineItemsList').innerHTML = '';
-    lineItemCounter = 0;
-    document.getElementById('logRunningTotal').textContent = '₱0.00';
-    addLineItem();
-    document.getElementById('logModalOverlay').classList.add('open');
-    document.body.style.overflow = 'hidden';
+  /* ── ADMIN / CLI ── */
+  function openCLI() {
+    document.getElementById('cliOverlay').classList.add('open');
+    document.getElementById('cliInput').focus();
+  }
+  function closeCLI() { document.getElementById('cliOverlay').classList.remove('open'); }
+
+  async function runCommand() {
+    const input = document.getElementById('cliInput');
+    const output = document.getElementById('cliOutput');
+    const command = input.value.trim();
+    if (!command) return;
+    output.textContent += `$ ${command}\n`;
+    input.value = '';
+    try {
+      const res = await fetch('/api/cli', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command })
+      });
+      const data = await res.json();
+      output.textContent += (data.output || data.error || 'No output.') + '\n\n';
+    } catch { output.textContent += 'Error: Could not reach server.\n\n'; }
+    output.scrollTop = output.scrollHeight;
   }
 
-  function closeLogModal() {
-    document.getElementById('logModalOverlay').classList.remove('open');
-    document.body.style.overflow = '';
+  /* ── DATA LOADERS ── */
+  async function loadProducts() {
+    try {
+      const res = await fetch('/api/products');
+      const data = await res.json();
+      PRODUCTS = data.map(p => ({ name: p.product_name, price: parseFloat(p.price), id: p.product_id }));
+    } catch (e) { console.error('Failed products:', e); }
   }
 
-  document.getElementById('btnOpenLog').addEventListener('click', openLogModal);
-  document.getElementById('logModalClose').addEventListener('click', closeLogModal);
-  document.getElementById('logCancelBtn').addEventListener('click', closeLogModal);
-  document.getElementById('logModalOverlay').addEventListener('click', e => {
-    if (e.target === document.getElementById('logModalOverlay')) closeLogModal();
-  });
-  document.getElementById('btnAddItem').addEventListener('click', addLineItem);
+  async function loadTransactions() {
+    try {
+      const res = await fetch('/api/transactions');
+      const data = await res.json();
+      transactions = data;
+      render();
+    } catch (e) { console.error('Failed tx:', e); }
+  }
 
-  // REMOVE the old one and replace with:
-document.getElementById('logSubmitBtn').addEventListener('click', async () => {
-    const rows = document.querySelectorAll('#lineItemsList .line-item-row');
-    const items = [];
-    let valid = true;
-
-    rows.forEach(row => {
-        const name      = row.querySelector('.item-name').value.trim();
-        const qty       = parseInt(row.querySelector('.item-qty').value) || 0;
-        const price     = parseFloat(row.dataset.price) || 0;
-        const productId = parseInt(row.dataset.productId) || 0;
-
-        if (!name || qty <= 0 || price === 0 || !productId) {
-            valid = false;
-            return;
-        }
-        items.push({ product_id: productId, quantity: qty });
+  /* ── INITIALIZATION ── */
+  document.addEventListener('DOMContentLoaded', () => {
+    // Sort Listeners
+    document.querySelectorAll('thead th[data-col]').forEach(th => {
+      th.addEventListener('click', () => {
+        if (sortCol === th.dataset.col) sortDir *= -1;
+        else { sortCol = th.dataset.col; sortDir = 1; }
+        currentPage = 1; render();
+      });
     });
 
-    if (!valid || items.length === 0) {
-        alert('Please select a product from the list for each item before saving.');
-        return;
-    }
+    // Search
+    document.getElementById('searchInput')?.addEventListener('input', () => { currentPage = 1; render(); });
 
-    try {
-        const res  = await fetch('/api/transactions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ items })
+    // Modals
+    document.getElementById('modalClose')?.addEventListener('click', closeModal);
+    document.getElementById('btnOpenLog')?.addEventListener('click', () => {
+      document.getElementById('lineItemsList').innerHTML = '';
+      updateRunningTotal();
+      addLineItem();
+      document.getElementById('logModalOverlay').classList.add('open');
+    });
+
+    document.getElementById('logModalClose')?.addEventListener('click', () => document.getElementById('logModalOverlay').classList.remove('open'));
+    document.getElementById('btnAddItem')?.addEventListener('click', addLineItem);
+
+    // CLI
+    document.getElementById('cliInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') runCommand(); });
+
+    // Void logic
+    document.getElementById('btnVoid')?.addEventListener('click', () => document.getElementById('voidConfirmBanner').classList.add('visible'));
+    document.getElementById('btnCancelVoid')?.addEventListener('click', () => document.getElementById('voidConfirmBanner').classList.remove('visible'));
+    
+    document.getElementById('btnConfirmVoid')?.addEventListener('click', async () => {
+        if (!activeModalId) return;
+        try {
+            const res = await fetch(`/api/transactions/${activeModalId}/void`, { method: 'PUT' });
+            if (res.ok) {
+                const tx = transactions.find(t => t.id === activeModalId);
+                if (tx) tx.status = 'Voided';
+                render();
+                openModal(activeModalId);
+            }
+        } catch (e) { alert(e.message); }
+    });
+
+    // Submit Log
+    document.getElementById('logSubmitBtn')?.addEventListener('click', async () => {
+      const items = [];
+      document.querySelectorAll('#lineItemsList .line-item-row').forEach(row => {
+        const productId = parseInt(row.dataset.productId);
+        const quantity = parseInt(row.querySelector('.item-qty').value);
+        if (productId && quantity > 0) items.push({ product_id: productId, quantity });
+      });
+      if (items.length === 0) return alert('Select items');
+      try {
+        const res = await fetch('/api/transactions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items })
         });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.message);
-
-        closeLogModal();
-        currentPage = 1;
-        await loadTransactions();
-    } catch (e) {
-        alert('Error: ' + e.message);
-    }
-});
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      if (document.getElementById('voidConfirmBanner').classList.contains('visible')) {
-        document.getElementById('voidConfirmBanner').classList.remove('visible');
-        return;
-      }
-      closeModal();
-      closeLogModal();
-    }
-  });
-
-  async function init() {
-    await loadProducts();
-    await loadTransactions();
-}
-async function loadProducts() {
-    try {
-        const res  = await fetch('/api/products');
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message);
-        PRODUCTS = data.map(p => ({ name: p.product_name, price: parseFloat(p.price), id: p.product_id }));
-    } catch (e) {
-        console.error('Failed to load products:', e);
-    }
-}
-
-async function loadTransactions() {
-    try {
-        const res  = await fetch('/api/transactions');
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message);
-        transactions = data;
-        render();
-    } catch (e) {
-        console.error('Failed to load transactions:', e);
-    }
-}
-
- async function handleLogout() {
-  await fetch('/api/logout', { method: 'POST' });
-  localStorage.removeItem('inbentary_username');
-  window.location.href = '/';
-}
-
-function openCLI() {
-  document.getElementById('cliOverlay').classList.add('open');
-  document.getElementById('cliInput').focus();
-}
-
-function closeCLI() {
-  document.getElementById('cliOverlay').classList.remove('open');
-}
-
-const cliInput = document.getElementById('cliInput');
-if (cliInput) {
-  cliInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') runCommand();
-  });
-}
-
-async function runCommand() {
-  const input = document.getElementById('cliInput');
-  const output = document.getElementById('cliOutput');
-  const command = input.value.trim();
-  if (!command) return;
-
-  output.textContent += `$ ${command}\n`;
-  input.value = '';
-
-  try {
-    const res = await fetch('/api/cli', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ command })
+        if (res.ok) {
+          document.getElementById('logModalOverlay').classList.remove('open');
+          loadTransactions();
+        }
+      } catch (e) { alert(e.message); }
     });
-    const data = await res.json();
-    output.textContent += (data.output || data.error || 'No output.') + '\n\n';
-  } catch {
-    output.textContent += 'Error: Could not reach server.\n\n';
-  }
 
-  output.scrollTop = output.scrollHeight;
-}
-
-init();
+    loadProducts();
+    loadTransactions();
+  });
 </script>
+
 <div class="modal-overlay" id="cliOverlay">
   <div class="modal" style="width:600px;">
     <div class="modal-header">
       <div class="modal-title">Admin Terminal</div>
       <button class="modal-close" onclick="closeCLI()">✕</button>
     </div>
-    <div id="cliOutput" style="
-      padding:16px 20px;
-      background:#1a1a2e;
-      color:#e2e8f0;
-      font-size:13px;
-      height:320px;
-      overflow-y:auto;
-      white-space:pre-wrap;
-      font-family:monospace;
-    ">Welcome to inBENTAry Admin Terminal.
-Type 'help' for available commands.
-
+    <div id="cliOutput" style="padding:16px 20px; background:#1a1a2e; color:#e2e8f0; font-size:13px; height:320px; overflow-y:auto; white-space:pre-wrap; font-family:monospace;">Welcome to inBENTAry Admin Terminal.
+Type '/help' for available commands.
 </div>
     <div style="display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--table-border);background:#1a1a2e;">
       <span style="color:#a855f7;font-family:monospace;font-size:13px;align-self:center;">$</span>
-      <input id="cliInput" type="text" placeholder="Enter command…" style="
-        flex:1;background:transparent;border:none;outline:none;
-        color:#e2e8f0;font-family:monospace;font-size:13px;
-      "/>
-      <button onclick="runCommand()" style="
-        padding:6px 14px;background:#6b21a8;color:#fff;
-        border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;
-      ">Run</button>
+      <input id="cliInput" type="text" placeholder="Enter command…" style="flex:1;background:transparent;border:none;outline:none; color:#e2e8f0;font-family:monospace;font-size:13px;"/>
+      <button onclick="runCommand()" style="padding:6px 14px;background:#6b21a8;color:#fff; border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">Run</button>
     </div>
   </div>
 </div>

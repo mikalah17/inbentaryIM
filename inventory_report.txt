@@ -1,0 +1,6 @@
+INBENTARY STOCK REPORT
+==============================
+Downy                : 99 units
+Cake                 : 98 units
+Pillows              : 89 units
+Tide                 : 99 units

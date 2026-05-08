@@ -508,174 +508,157 @@
 
   // ── PIE CHART COLORS ────────────────────────────────────────────────────────
   const PIE_COLORS = ['#6b21a8', '#bf7eff', '#e9d5ff', '#d8b4fe', '#a855f7', '#7c3aed'];
-  const CIRCUMFERENCE = 2 * Math.PI * 50; // r=50 → ~314.16
+  const CIRCUMFERENCE = 2 * Math.PI * 50; 
 
-  // ── LOW STOCK ───────────────────────────────────────────────────────────────
+  // ── DASHBOARD DATA LOADERS ──────────────────────────────────────────────────
   async function loadLowStock() {
     const tbody = document.getElementById('lowStockBody');
     try {
       const res  = await fetch('/api/dashboard/low-stock');
       const data = await res.json();
-
       if (!data.length) {
         tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No low stock products 🎉</td></tr>';
         return;
       }
-
       tbody.innerHTML = data.map(p => {
         const badgeClass = p.stock === 0 ? 'stock-out' : 'stock-low';
-        return `
-          <tr>
-            <td>${p.id}</td>
-            <td>${p.product}</td>
-            <td>${p.category}</td>
-            <td>₱${parseFloat(p.price).toFixed(2)}</td>
-            <td><span class="stock-badge ${badgeClass}">${p.stock}</span></td>
-            <td>${p.reorder_level}</td>
-          </tr>`;
+        return `<tr><td>${p.id}</td><td>${p.product}</td><td>${p.category}</td><td>₱${parseFloat(p.price).toFixed(2)}</td><td><span class="stock-badge ${badgeClass}">${p.stock}</span></td><td>${p.reorder_level}</td></tr>`;
       }).join('');
-    } catch (e) {
-      tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Failed to load data.</td></tr>';
-    }
+    } catch (e) { tbody.innerHTML = '<tr><td colspan="6">Error loading data.</td></tr>'; }
   }
 
-  // ── TODAY'S TRANSACTIONS ────────────────────────────────────────────────────
   async function loadTransactions() {
     const tbody = document.getElementById('transactionsBody');
     try {
       const res  = await fetch('/api/dashboard/todays-transactions');
       const data = await res.json();
-
       if (!data.length) {
         tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No transactions today.</td></tr>';
         return;
       }
-
-      tbody.innerHTML = data.map(t => `
-        <tr>
-          <td>${t.id}</td>
-          <td>${t.user}</td>
-          <td style="font-size:11.5px;color:var(--text-sub)">${t.timestamp}</td>
-          <td>₱${parseFloat(t.total).toFixed(2)}</td>
-        </tr>`).join('');
-    } catch (e) {
-      tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Failed to load data.</td></tr>';
-    }
+      tbody.innerHTML = data.map(t => `<tr><td>${t.id}</td><td>${t.user}</td><td style="font-size:11.5px;color:var(--text-sub)">${t.timestamp}</td><td>₱${parseFloat(t.total).toFixed(2)}</td></tr>`).join('');
+    } catch (e) { tbody.innerHTML = '<tr><td colspan="4">Error loading data.</td></tr>'; }
   }
 
-  // ── SALES BY CATEGORY (PIE) ─────────────────────────────────────────────────
   async function loadSalesByCategory() {
-    const legend  = document.getElementById('pieLegend');
-    const topPct  = document.getElementById('pieTopPct');
+    const legend = document.getElementById('pieLegend');
+    const topPct = document.getElementById('pieTopPct');
     const pieChart = document.getElementById('pieChart');
-
     try {
-      const res  = await fetch('/api/dashboard/sales-by-category');
+      const res = await fetch('/api/dashboard/sales-by-category');
       const data = await res.json();
-
       if (!data.length) {
-        legend.innerHTML = '<div class="legend-item" style="color:var(--text-sub)">No sales data yet.</div>';
+        legend.innerHTML = '<div class="legend-item">No sales data yet.</div>';
         return;
       }
-
-      // Build pie segments (limit to top 4 for readability, group rest as "Other")
-      const top4  = data.slice(0, 4);
-      const rest  = data.slice(4);
-      const categories = [...top4];
-      if (rest.length) {
-        const otherPct = rest.reduce((s, r) => s + r.percentage, 0);
-        categories.push({ category: 'Other', percentage: Math.round(otherPct * 10) / 10 });
-      }
-
-      // Remove old segments (keep the white inner circle + text)
+      const categories = data.slice(0, 4);
       pieChart.querySelectorAll('.pie-seg').forEach(el => el.remove());
-
       let offset = 0;
       const segEls = categories.map((cat, i) => {
-        const arc  = (cat.percentage / 100) * CIRCUMFERENCE;
-        const gap  = CIRCUMFERENCE - arc;
+        const arc = (cat.percentage / 100) * CIRCUMFERENCE;
+        const gap = CIRCUMFERENCE - arc;
         const color = PIE_COLORS[i] || '#c4b5fd';
-        const el   = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        el.setAttribute('class', 'pie-seg');
-        el.setAttribute('cx', 65);
-        el.setAttribute('cy', 65);
-        el.setAttribute('r', 50);
-        el.setAttribute('fill', 'none');
-        el.setAttribute('stroke', color);
-        el.setAttribute('stroke-width', 26);
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        el.setAttribute('class', 'pie-seg'); el.setAttribute('cx', 65); el.setAttribute('cy', 65); el.setAttribute('r', 50);
+        el.setAttribute('fill', 'none'); el.setAttribute('stroke', color); el.setAttribute('stroke-width', 26);
         el.setAttribute('stroke-dasharray', `${arc.toFixed(1)} ${gap.toFixed(1)}`);
         el.setAttribute('stroke-dashoffset', (-offset).toFixed(1));
         el.setAttribute('transform', 'rotate(-90 65 65)');
-        offset += arc;
-        return el;
+        offset += arc; return el;
       });
-
-      // Insert segments before the white circle overlay
       const whiteCircle = pieChart.querySelector('circle[fill="white"]');
       segEls.forEach(el => pieChart.insertBefore(el, whiteCircle));
-
-      // Update centre label
       topPct.textContent = `${categories[0].percentage}%`;
+      legend.innerHTML = categories.map((cat, i) => `<div class="legend-item"><div class="legend-dot" style="background:${PIE_COLORS[i]}"></div>${cat.category}<span class="legend-pct">${cat.percentage}%</span></div>`).join('');
+    } catch (e) { console.error(e); }
+  }
 
-      // Build legend
-      legend.innerHTML = categories.map((cat, i) => `
-        <div class="legend-item">
-          <div class="legend-dot" style="background:${PIE_COLORS[i] || '#c4b5fd'}"></div>
-          ${cat.category}<span class="legend-pct">${cat.percentage}%</span>
-        </div>`).join('');
+  // ── UPDATED CLI LOGIC (IDENTICAL TO AUDIT VERSION) ───────────────────────────────
+  let isProcessing = false;
 
-    } catch (e) {
-      legend.innerHTML = '<div class="legend-item" style="color:var(--text-sub)">Failed to load data.</div>';
+  function openCLI() {
+    document.getElementById('cliOverlay').classList.add('open');
+    document.getElementById('cliInput').focus();
+  }
+
+  function closeCLI() {
+    document.getElementById('cliOverlay').classList.remove('open');
+  }
+
+  // Listen for Enter key
+  const cliInput = document.getElementById('cliInput');
+  if (cliInput) {
+    cliInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') runCommand();
+    });
+  }
+
+  async function runCommand() {
+    if (isProcessing) return; 
+
+    const inputField = document.getElementById('cliInput');
+    const output = document.getElementById('cliOutput'); 
+    const command = inputField.value.trim();
+
+    if (!command) return;
+
+    // Warning for delete
+    if (command.toLowerCase().startsWith('delete')) {
+        if (!confirm("This will permanently delete the product and its logs. Continue?")) return;
+    }
+
+    isProcessing = true;
+    inputField.disabled = true;
+
+    // Use .textContent to match the Audit style perfectly
+    output.textContent += `$ ${command}\n`;
+    inputField.value = '';
+
+    try {
+        const res = await fetch('/api/cli', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ command })
+        });
+        
+        const data = await res.json();
+        const resultText = data.output || data.error || 'No output.';
+        
+        // Append output as plain text
+        output.textContent += resultText + '\n\n';
+
+        if (res.ok) {
+            // Re-fetch dashboard data to show changes immediately
+            loadLowStock();
+            loadTransactions();
+            loadSalesByCategory();
+
+            // Handle the Java report generation
+            if (resultText.includes("SUCCESS: Report saved to")) {
+                const parts = resultText.split("saved to ");
+                if (parts.length > 1) {
+                    const filename = parts[1].trim();
+                    window.location.href = `/api/download_report/${filename}`;
+                }
+            }
+        }
+    } catch (err) {
+        output.textContent += `System Error: ${err.message}\n\n`;
+    } finally {
+        isProcessing = false;
+        inputField.disabled = false;
+        output.scrollTop = output.scrollHeight;
+        inputField.focus();
     }
   }
 
   async function handleLogout() {
-  await fetch('/api/logout', { method: 'POST' });
-  localStorage.removeItem('inbentary_username');
-  window.location.href = '/';
-}
-
-  function openCLI() {
-  document.getElementById('cliOverlay').classList.add('open');
-  document.getElementById('cliInput').focus();
-}
-
-function closeCLI() {
-  document.getElementById('cliOverlay').classList.remove('open');
-}
-
-const cliInput = document.getElementById('cliInput');
-if (cliInput) {
-  cliInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') runCommand();
-  });
-}
-
-async function runCommand() {
-  const input = document.getElementById('cliInput');
-  const output = document.getElementById('cliOutput');
-  const command = input.value.trim();
-  if (!command) return;
-
-  output.textContent += `$ ${command}\n`;
-  input.value = '';
-
-  try {
-    const res = await fetch('/api/cli', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ command })
-    });
-    const data = await res.json();
-    output.textContent += (data.output || data.error || 'No output.') + '\n\n';
-  } catch {
-    output.textContent += 'Error: Could not reach server.\n\n';
+    await fetch('/api/logout', { method: 'POST' });
+    localStorage.removeItem('inbentary_username');
+    window.location.href = '/';
   }
 
-  output.scrollTop = output.scrollHeight;
-}
-
-  // ── INIT ────────────────────────────────────────────────────────────────────
+  // Initial Load
   loadLowStock();
   loadTransactions();
   loadSalesByCategory();
@@ -686,6 +669,7 @@ async function runCommand() {
       <div class="modal-title">Admin Terminal</div>
       <button class="modal-close" onclick="closeCLI()">✕</button>
     </div>
+    <!-- FIXED LINE BELOW: Added the / to help -->
     <div id="cliOutput" style="
       padding:16px 20px;
       background:#1a1a2e;
@@ -696,7 +680,7 @@ async function runCommand() {
       white-space:pre-wrap;
       font-family:monospace;
     ">Welcome to inBENTAry Admin Terminal.
-Type 'help' for available commands.
+Type '/help' for available commands.
 
 </div>
     <div style="display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--table-border);background:#1a1a2e;">

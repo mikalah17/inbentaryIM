@@ -334,10 +334,23 @@
   let currentRange = '30d';
 
   /* ── Tooltip ── */
-  const tooltip = document.getElementById('tooltip');
-  function showTip(e, html) { tooltip.innerHTML = html; tooltip.style.opacity = 1; moveTip(e); }
-  function moveTip(e) { tooltip.style.left = (e.clientX + 14) + 'px'; tooltip.style.top = (e.clientY - 10) + 'px'; }
-  function hideTip() { tooltip.style.opacity = 0; }
+  function showTip(e, html) { 
+    const tooltip = document.getElementById('tooltip');
+    if (!tooltip) return;
+    tooltip.innerHTML = html; 
+    tooltip.style.opacity = 1; 
+    moveTip(e); 
+  }
+  function moveTip(e) { 
+    const tooltip = document.getElementById('tooltip');
+    if (!tooltip) return;
+    tooltip.style.left = (e.clientX + 14) + 'px'; 
+    tooltip.style.top = (e.clientY - 10) + 'px'; 
+  }
+  function hideTip() { 
+    const tooltip = document.getElementById('tooltip');
+    if (tooltip) tooltip.style.opacity = 0; 
+  }
 
   /* ── Canvas helpers ── */
   function dpr() { return window.devicePixelRatio || 1; }
@@ -357,22 +370,21 @@
     return '₱' + parseFloat(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  /* ═══════════════════════════════════════════════════
-     LINE CHART — Sales Over Time
-  ═══════════════════════════════════════════════════ */
+  /* ── Line Chart ── */
   let lineHitData = [], lineCtx = null, lineW = 0, lineH = 0, lineData = [];
 
   function drawLine(data) {
     const canvas = document.getElementById('lineCanvas');
     const empty  = document.getElementById('lineEmpty');
+    if (!canvas) return;
 
     if (!data || data.length === 0) {
       canvas.style.display = 'none';
-      empty.classList.add('visible');
+      if (empty) empty.classList.add('visible');
       return;
     }
     canvas.style.display = 'block';
-    empty.classList.remove('visible');
+    if (empty) empty.classList.remove('visible');
 
     const setup = setupCanvas(canvas);
     lineCtx = setup.ctx; lineW = setup.w; lineH = setup.h;
@@ -385,78 +397,61 @@
     const pad = { top: 18, right: 20, bottom: 36, left: 52 };
     const cw = w - pad.left - pad.right;
     const ch = h - pad.top  - pad.bottom;
-
     const maxRev = Math.max(...data.map(d => d.revenue));
     const minRev = Math.min(...data.map(d => d.revenue));
     const range  = maxRev - minRev || 1;
     const xStep  = data.length > 1 ? cw / (data.length - 1) : cw;
-
     const xOf = i => pad.left + i * xStep;
     const yOf = v => pad.top  + ch - ((v - minRev) / range) * ch;
 
-    // Grid lines + Y labels
     ctx.strokeStyle = 'rgba(107,33,168,0.07)'; ctx.lineWidth = 1;
     for (let t = 0; t <= 5; t++) {
-      const y   = pad.top + (ch / 5) * t;
+      const y = pad.top + (ch / 5) * t;
       const val = maxRev - ((maxRev - minRev) / 5) * t;
       ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + cw, y); ctx.stroke();
       ctx.fillStyle = 'rgba(107,33,168,0.45)';
-      ctx.font = '500 10px Manrope, sans-serif';
-      ctx.textAlign = 'right';
+      ctx.font = '500 10px Manrope, sans-serif'; ctx.textAlign = 'right';
       ctx.fillText('₱' + Math.round(val), pad.left - 6, y + 4);
     }
 
     if (data.length === 1) {
-      // Single point — just draw a dot
       const x = xOf(0), y = yOf(data[0].revenue);
       ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI*2);
       ctx.fillStyle = COLORS.purple; ctx.fill();
     } else {
-      // Gradient fill
       const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ch);
-      grad.addColorStop(0, 'rgba(107,33,168,0.18)');
-      grad.addColorStop(1, 'rgba(107,33,168,0)');
-      ctx.beginPath();
-      ctx.moveTo(xOf(0), yOf(data[0].revenue));
-      for (let i = 1; i < data.length; i++) {
-        const x0=xOf(i-1), y0=yOf(data[i-1].revenue), x1=xOf(i), y1=yOf(data[i].revenue);
-        const cp = (x1-x0)*0.45;
-        ctx.bezierCurveTo(x0+cp, y0, x1-cp, y1, x1, y1);
-      }
-      ctx.lineTo(xOf(data.length-1), pad.top+ch);
-      ctx.lineTo(xOf(0), pad.top+ch);
-      ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
-
-      // Line
+      grad.addColorStop(0, 'rgba(107,33,168,0.18)'); grad.addColorStop(1, 'rgba(107,33,168,0)');
       ctx.beginPath(); ctx.moveTo(xOf(0), yOf(data[0].revenue));
       for (let i = 1; i < data.length; i++) {
         const x0=xOf(i-1), y0=yOf(data[i-1].revenue), x1=xOf(i), y1=yOf(data[i].revenue);
-        const cp=(x1-x0)*0.45;
-        ctx.bezierCurveTo(x0+cp, y0, x1-cp, y1, x1, y1);
+        const cp = (x1-x0)*0.45; ctx.bezierCurveTo(x0+cp, y0, x1-cp, y1, x1, y1);
+      }
+      ctx.lineTo(xOf(data.length-1), pad.top+ch); ctx.lineTo(xOf(0), pad.top+ch);
+      ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+
+      ctx.beginPath(); ctx.moveTo(xOf(0), yOf(data[0].revenue));
+      for (let i = 1; i < data.length; i++) {
+        const x0=xOf(i-1), y0=yOf(data[i-1].revenue), x1=xOf(i), y1=yOf(data[i].revenue);
+        const cp=(x1-x0)*0.45; ctx.bezierCurveTo(x0+cp, y0, x1-cp, y1, x1, y1);
       }
       ctx.strokeStyle = COLORS.purple; ctx.lineWidth = 2.2; ctx.stroke();
     }
 
-    // X labels
     const skip = data.length > 14 ? Math.ceil(data.length / 10) : 1;
     data.forEach((d, i) => {
       if (i % skip === 0 || i === data.length - 1) {
-        ctx.fillStyle = 'rgba(107,33,168,0.5)';
-        ctx.font = '500 9.5px Manrope, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(d.label, xOf(i), h - pad.bottom + 16);
+        ctx.fillStyle = 'rgba(107,33,168,0.5)'; ctx.font = '500 9.5px Manrope, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText(d.label, xOf(i), h - pad.bottom + 16);
       }
     });
 
-    // Build hit data once
     if (lineHitData.length === 0) {
       data.forEach((d, i) => lineHitData.push({ x: xOf(i), y: yOf(d.revenue), revenue: d.revenue, label: d.label }));
     }
 
-    // Hover
-    if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < data.length) {
+    if (hoverIdx !== null) {
       const hx = xOf(hoverIdx), hy = yOf(data[hoverIdx].revenue);
-      ctx.beginPath(); ctx.setLineDash([4,4]); ctx.strokeStyle = 'rgba(107,33,168,0.25)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.setLineDash([4,4]); ctx.strokeStyle = 'rgba(107,33,168,0.25)';
       ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top+ch); ctx.stroke(); ctx.setLineDash([]);
       ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI*2); ctx.fillStyle = 'rgba(107,33,168,0.15)'; ctx.fill();
       ctx.beginPath(); ctx.arc(hx, hy, 4, 0, Math.PI*2); ctx.fillStyle = COLORS.purple; ctx.fill();
@@ -464,534 +459,288 @@
     }
   }
 
-  const lineCanvas = document.getElementById('lineCanvas');
-  lineCanvas.addEventListener('mousemove', e => {
-    if (!lineHitData.length) return;
-    const rect = lineCanvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    let closestIdx = -1, dist = Infinity;
-    lineHitData.forEach((p, i) => { const d = Math.abs(p.x - mx); if (d < dist) { dist = d; closestIdx = i; } });
-    if (closestIdx >= 0 && dist < 40) {
-      const p = lineHitData[closestIdx];
-      showTip(e, `<b>${p.label}</b><br>${fmt(p.revenue)}`);
-      _renderLine(lineCtx, lineW, lineH, lineData, closestIdx);
-    } else {
-      hideTip();
-      _renderLine(lineCtx, lineW, lineH, lineData, null);
-    }
-  });
-  lineCanvas.addEventListener('mouseleave', () => { hideTip(); if (lineData.length) _renderLine(lineCtx, lineW, lineH, lineData, null); });
-
-  /* ═══════════════════════════════════════════════════
-     TOP PRODUCTS BAR CHART
-  ═══════════════════════════════════════════════════ */
+  /* ── Top Bar Chart ── */
   let topBarHit = [], topBarData = [];
-
   function drawTopBar(data) {
     const canvas = document.getElementById('topBarCanvas');
-    const empty  = document.getElementById('topBarEmpty');
-
+    const empty = document.getElementById('topBarEmpty');
+    if (!canvas) return;
     if (!data || data.length === 0) {
       canvas.style.display = 'none';
-      empty.classList.add('visible');
+      if (empty) empty.classList.add('visible');
       return;
     }
     canvas.style.display = 'block';
-    empty.classList.remove('visible');
-
+    if (empty) empty.classList.remove('visible');
     const { ctx, w, h } = setupCanvas(canvas);
     topBarHit = []; topBarData = data;
-
-    const pad  = { top: 14, right: 20, bottom: 40, left: 20 };
-    const cw   = w - pad.left - pad.right;
-    const ch   = h - pad.top  - pad.bottom;
-    const max  = Math.max(...data.map(p => p.units_sold));
-    const n    = data.length;
-    const groupW = cw / n;
-    const barW   = Math.min(groupW * 0.55, 48);
-
+    const pad = { top: 14, right: 20, bottom: 40, left: 20 }, cw = w - pad.left - pad.right, ch = h - pad.top - pad.bottom;
+    const max = Math.max(...data.map(p => p.units_sold)), n = data.length, groupW = cw / n, barW = Math.min(groupW * 0.55, 48);
     data.forEach((p, i) => {
-      const bh = (p.units_sold / max) * ch;
-      const x  = pad.left + groupW * i + (groupW - barW) / 2;
-      const y  = pad.top  + ch - bh;
-
-      const grad = ctx.createLinearGradient(0, y, 0, y+bh);
-      grad.addColorStop(0, COLORS.purpleLight);
-      grad.addColorStop(1, COLORS.purple);
-
-      const r = 6;
-      ctx.beginPath();
-      ctx.moveTo(x+r, y); ctx.lineTo(x+barW-r, y);
-      ctx.quadraticCurveTo(x+barW, y, x+barW, y+r);
-      ctx.lineTo(x+barW, y+bh); ctx.lineTo(x, y+bh); ctx.lineTo(x, y+r);
-      ctx.quadraticCurveTo(x, y, x+r, y); ctx.closePath();
-      ctx.fillStyle = grad; ctx.fill();
-
-      ctx.fillStyle = COLORS.purple;
-      ctx.font = '700 11px Manrope, sans-serif';
-      ctx.textAlign = 'center';
+      const bh = (p.units_sold / max) * ch, x = pad.left + groupW * i + (groupW - barW) / 2, y = pad.top + ch - bh;
+      const grad = ctx.createLinearGradient(0, y, 0, y+bh); grad.addColorStop(0, COLORS.purpleLight); grad.addColorStop(1, COLORS.purple);
+      const r = 6; ctx.beginPath(); ctx.moveTo(x+r, y); ctx.lineTo(x+barW-r, y);
+      ctx.quadraticCurveTo(x+barW, y, x+barW, y+r); ctx.lineTo(x+barW, y+bh); ctx.lineTo(x, y+bh); ctx.lineTo(x, y+r);
+      ctx.quadraticCurveTo(x, y, x+r, y); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+      ctx.fillStyle = COLORS.purple; ctx.font = '700 11px Manrope, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(p.units_sold, x + barW/2, y - 5);
-
       const label = p.name.length > 10 ? p.name.slice(0,9)+'…' : p.name;
-      ctx.fillStyle = 'rgba(107,33,168,0.55)';
-      ctx.font = '500 9.5px Manrope, sans-serif';
+      ctx.fillStyle = 'rgba(107,33,168,0.55)'; ctx.font = '500 9.5px Manrope, sans-serif';
       ctx.fillText(label, x + barW/2, h - pad.bottom + 14);
-
       topBarHit.push({ x, y, barW, bh, name: p.name, units_sold: p.units_sold, revenue: p.revenue });
     });
   }
 
-  const topBarCanvas = document.getElementById('topBarCanvas');
-  topBarCanvas.addEventListener('mousemove', e => {
-    const rect = topBarCanvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    const hit = topBarHit.find(b => mx>=b.x && mx<=b.x+b.barW && my>=b.y && my<=b.y+b.bh);
-    if (hit) showTip(e, `<b>${hit.name}</b><br>${hit.units_sold} units sold<br>${fmt(hit.revenue)} revenue`);
-    else hideTip();
-  });
-  topBarCanvas.addEventListener('mouseleave', hideTip);
-
-  /* ═══════════════════════════════════════════════════
-     STOCK LEVELS BAR CHART
-  ═══════════════════════════════════════════════════ */
+  /* ── Stock Chart ── */
   let stockHit = [];
-
   function drawStock(data) {
     const canvas = document.getElementById('stockCanvas');
-    const empty  = document.getElementById('stockEmpty');
-
+    const empty = document.getElementById('stockEmpty');
+    if (!canvas) return;
     if (!data || data.length === 0) {
       canvas.style.display = 'none';
-      empty.classList.add('visible');
+      if (empty) empty.classList.add('visible');
       return;
     }
     canvas.style.display = 'block';
-    empty.classList.remove('visible');
-
+    if (empty) empty.classList.remove('visible');
     const { ctx, w, h } = setupCanvas(canvas);
     stockHit = [];
-
-    const pad  = { top: 14, right: 20, bottom: 44, left: 20 };
-    const cw   = w - pad.left - pad.right;
-    const ch   = h - pad.top  - pad.bottom;
+    const pad = { top: 14, right: 20, bottom: 44, left: 20 }, cw = w - pad.left - pad.right, ch = h - pad.top - pad.bottom;
     const maxThreshold = Math.max(...data.map(s => s.threshold));
     const maxVal = Math.max(...data.map(s => s.qty), maxThreshold * 2);
-    const n    = data.length;
-    const groupW = cw / n;
-    const barW   = Math.min(groupW * 0.55, 40);
-
+    const n = data.length, groupW = cw / n, barW = Math.min(groupW * 0.55, 40);
     data.forEach((s, i) => {
-      const bh = s.qty === 0 ? 1 : (s.qty / maxVal) * ch;
-      const x  = pad.left + groupW * i + (groupW - barW) / 2;
-      const y  = pad.top  + ch - bh;
-
+      const bh = s.qty === 0 ? 1 : (s.qty / maxVal) * ch, x = pad.left + groupW * i + (groupW - barW) / 2, y = pad.top + ch - bh;
       let color = s.qty <= 0 ? '#ef4444' : s.qty <= Math.ceil(s.threshold * 0.3) ? '#ef4444' : s.qty < s.threshold ? '#f59e0b' : '#10b981';
-
-      const grad = ctx.createLinearGradient(0, y, 0, y+bh);
-      grad.addColorStop(0, color); grad.addColorStop(1, color + '99');
-
-      const r = 5;
-      ctx.beginPath();
-      ctx.moveTo(x+r, y); ctx.lineTo(x+barW-r, y);
-      ctx.quadraticCurveTo(x+barW, y, x+barW, y+r);
-      ctx.lineTo(x+barW, y+bh); ctx.lineTo(x, y+bh); ctx.lineTo(x, y+r);
-      ctx.quadraticCurveTo(x, y, x+r, y); ctx.closePath();
+      const grad = ctx.createLinearGradient(0, y, 0, y+bh); grad.addColorStop(0, color); grad.addColorStop(1, color + '99');
+      const r = 5; ctx.beginPath(); ctx.moveTo(x+r, y); ctx.lineTo(x+barW-r, y); ctx.quadraticCurveTo(x+barW, y, x+barW, y+r);
+      ctx.lineTo(x+barW, y+bh); ctx.lineTo(x, y+bh); ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y); ctx.closePath();
       ctx.fillStyle = grad; ctx.fill();
-
-      ctx.fillStyle = color;
-      ctx.font = '700 10px Manrope, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(s.qty, x + barW/2, y - 4);
-
+      ctx.fillStyle = color; ctx.font = '700 10px Manrope, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(s.qty, x + barW/2, y - 4);
       const label = s.name.length > 8 ? s.name.slice(0,7)+'…' : s.name;
-      ctx.fillStyle = 'rgba(107,33,168,0.5)';
-      ctx.font = '500 9px Manrope, sans-serif';
-      ctx.fillText(label, x + barW/2, h - pad.bottom + 12);
-
+      ctx.fillStyle = 'rgba(107,33,168,0.5)'; ctx.font = '500 9px Manrope, sans-serif'; ctx.fillText(label, x + barW/2, h - pad.bottom + 12);
       stockHit.push({ x, y, barW, bh, name: s.name, qty: s.qty, threshold: s.threshold });
     });
-
-    // Threshold line — use the first product's threshold as reference if all same, else skip
     const firstThreshold = data[0].threshold;
-    const allSame = data.every(s => s.threshold === firstThreshold);
-    if (allSame) {
+    if (data.every(s => s.threshold === firstThreshold)) {
       const ty = pad.top + ch - (firstThreshold / maxVal) * ch;
-      ctx.setLineDash([5,4]); ctx.strokeStyle = 'rgba(239,68,68,0.35)'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(pad.left, ty); ctx.lineTo(pad.left+cw, ty); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(239,68,68,0.55)';
-      ctx.font = '600 9px Manrope, sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText('Restock threshold', pad.left+cw, ty - 4);
+      ctx.setLineDash([5,4]); ctx.strokeStyle = 'rgba(239,68,68,0.35)'; ctx.beginPath(); ctx.moveTo(pad.left, ty); ctx.lineTo(pad.left+cw, ty); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = 'rgba(239,68,68,0.55)'; ctx.font = '600 9px Manrope, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('Restock threshold', pad.left+cw, ty - 4);
     }
   }
 
-  const stockCanvas = document.getElementById('stockCanvas');
-  stockCanvas.addEventListener('mousemove', e => {
-    const rect = stockCanvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    const hit = stockHit.find(b => mx>=b.x && mx<=b.x+b.barW && my>=b.y && my<=b.y+b.bh);
-    if (hit) {
-      const status = hit.qty <= 0 ? '🔴 Out of stock' : hit.qty <= Math.ceil(hit.threshold * 0.3) ? '🔴 Critical' : hit.qty < hit.threshold ? '🟡 Low' : '🟢 Healthy';
-      showTip(e, `<b>${hit.name}</b><br>${hit.qty} units — ${status}<br>Threshold: ${hit.threshold}`);
-    } else hideTip();
-  });
-  stockCanvas.addEventListener('mouseleave', hideTip);
-
-  /* ═══════════════════════════════════════════════════
-     PROFIT ANALYSIS — Horizontal bar
-  ═══════════════════════════════════════════════════ */
+  /* ── Profit Chart ── */
   let profitHit = [];
-
   function drawProfit(data) {
     const canvas = document.getElementById('profitCanvas');
-    const empty  = document.getElementById('profitEmpty');
-
+    const empty = document.getElementById('profitEmpty');
+    if (!canvas) return;
     if (!data || data.length === 0) {
       canvas.style.display = 'none';
-      empty.classList.add('visible');
+      if (empty) empty.classList.add('visible');
       return;
     }
     canvas.style.display = 'block';
-    empty.classList.remove('visible');
-
+    if (empty) empty.classList.remove('visible');
     const { ctx, w, h } = setupCanvas(canvas);
     profitHit = [];
-
-    const pad = { top: 10, right: 60, bottom: 28, left: 130 };
-    const cw  = w - pad.left - pad.right;
-    const ch  = h - pad.top  - pad.bottom;
-    const maxProfit = Math.max(...data.map(p => p.profit));
-    const n   = data.length;
-    const rowH = ch / n;
-    const barH = Math.min(rowH * 0.52, 28);
-
-    // X axis ticks
-    for (let t = 0; t <= 5; t++) {
-      const x   = pad.left + (cw / 5) * t;
-      const val = Math.round((maxProfit / 5) * t);
-      ctx.strokeStyle = 'rgba(107,33,168,0.07)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top+ch); ctx.stroke();
-      ctx.fillStyle = 'rgba(107,33,168,0.45)';
-      ctx.font = '500 9px Manrope, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('₱' + val.toLocaleString(), x, pad.top+ch+18);
-    }
-
+    const pad = { top: 10, right: 60, bottom: 28, left: 130 }, cw = w - pad.left - pad.right, ch = h - pad.top - pad.bottom;
+    const maxProfit = Math.max(...data.map(p => p.profit)), n = data.length, rowH = ch / n, barH = Math.min(rowH * 0.52, 28);
     data.forEach((p, i) => {
-      const bw = (p.profit / maxProfit) * cw;
-      const x  = pad.left;
-      const y  = pad.top + rowH * i + (rowH - barH) / 2;
-
-      const grad = ctx.createLinearGradient(x, 0, x+bw, 0);
-      grad.addColorStop(0, COLORS.purple);
-      grad.addColorStop(1, COLORS.purpleLight);
-
-      const r = 5;
-      ctx.beginPath();
-      ctx.moveTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y);
-      ctx.lineTo(x+bw-r, y); ctx.quadraticCurveTo(x+bw, y, x+bw, y+r);
-      ctx.lineTo(x+bw, y+barH-r); ctx.quadraticCurveTo(x+bw, y+barH, x+bw-r, y+barH);
-      ctx.lineTo(x+r, y+barH); ctx.quadraticCurveTo(x, y+barH, x, y+barH-r);
+      const bw = (p.profit / maxProfit) * cw, x = pad.left, y = pad.top + rowH * i + (rowH - barH) / 2;
+      const grad = ctx.createLinearGradient(x, 0, x+bw, 0); grad.addColorStop(0, COLORS.purple); grad.addColorStop(1, COLORS.purpleLight);
+      const r = 5; ctx.beginPath(); ctx.moveTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y); ctx.lineTo(x+bw-r, y); ctx.quadraticCurveTo(x+bw, y, x+bw, y+r);
+      ctx.lineTo(x+bw, y+barH-r); ctx.quadraticCurveTo(x+bw, y+barH, x+bw-r, y+barH); ctx.lineTo(x+r, y+barH); ctx.quadraticCurveTo(x, y+barH, x, y+barH-r);
       ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
-
-      ctx.fillStyle = 'rgba(107,33,168,0.7)';
-      ctx.font = '500 10px Manrope, sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(p.name.length > 16 ? p.name.slice(0,15)+'…' : p.name, pad.left - 8, y + barH/2 + 4);
-
-      ctx.fillStyle = COLORS.purple;
-      ctx.font = '700 10px Manrope, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('₱' + p.profit.toLocaleString('en-PH', {minimumFractionDigits:2}), x+bw+7, y+barH/2+4);
-
+      ctx.fillStyle = 'rgba(107,33,168,0.7)'; ctx.font = '500 10px Manrope, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(p.name.length > 16 ? p.name.slice(0,15)+'…' : p.name, pad.left - 8, y + barH/2 + 4);
+      ctx.fillStyle = COLORS.purple; ctx.font = '700 10px Manrope, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('₱' + p.profit.toLocaleString('en-PH', {minimumFractionDigits:2}), x+bw+7, y+barH/2+4);
       profitHit.push({ x, y, bw, barH, name: p.name, profit: p.profit, revenue: p.revenue, cost: p.cost });
     });
   }
 
-  const profitCanvas = document.getElementById('profitCanvas');
-  profitCanvas.addEventListener('mousemove', e => {
-    const rect = profitCanvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    const hit = profitHit.find(b => mx>=b.x && mx<=b.x+b.bw && my>=b.y && my<=b.y+b.barH);
-    if (hit) showTip(e, `<b>${hit.name}</b><br>Profit: ${fmt(hit.profit)}<br>Revenue: ${fmt(hit.revenue)} · Cost: ${fmt(hit.cost)}`);
-    else hideTip();
-  });
-  profitCanvas.addEventListener('mouseleave', hideTip);
-
-  /* ═══════════════════════════════════════════════════
-     PIE CHART — Sales by Category
-  ═══════════════════════════════════════════════════ */
+  /* ── Pie Chart ── */
   let pieHit = [];
-
   function drawPie(data) {
     const canvas = document.getElementById('pieCanvas');
-    const empty  = document.getElementById('pieEmpty');
+    const empty = document.getElementById('pieEmpty');
     const legend = document.getElementById('pieLegend');
-
+    if (!canvas) return;
     if (!data || data.length === 0) {
       canvas.style.display = 'none';
-      empty.classList.add('visible');
-      legend.innerHTML = '';
+      if (empty) empty.classList.add('visible');
+      if (legend) legend.innerHTML = '';
       return;
     }
     canvas.style.display = 'block';
-    empty.classList.remove('visible');
-
+    if (empty) empty.classList.remove('visible');
     const { ctx, w, h } = setupCanvas(canvas);
     pieHit = [];
-
-    const cx = w/2, cy = h/2, r = Math.min(w,h)/2 - 12, inner = r * 0.52;
-    const total = data.reduce((s,c) => s + c.revenue, 0);
+    const cx = w/2, cy = h/2, r = Math.min(w,h)/2 - 12, inner = r * 0.52, total = data.reduce((s,c) => s + c.revenue, 0);
     let angle = -Math.PI/2;
-
     data.forEach((c, i) => {
-      const slice    = (c.revenue / total) * Math.PI * 2;
-      const color    = PIE_PALETTE[i % PIE_PALETTE.length];
-      const endAngle = angle + slice;
+      const slice = (c.revenue / total) * Math.PI * 2, color = PIE_PALETTE[i % PIE_PALETTE.length], endAngle = angle + slice;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, angle, endAngle); ctx.closePath();
-      ctx.fillStyle = color; ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
       pieHit.push({ startAngle: angle, endAngle, color, name: c.category, rev: c.revenue });
       angle = endAngle;
     });
-
-    // Donut hole
-    ctx.beginPath(); ctx.arc(cx, cy, inner, 0, Math.PI*2);
-    ctx.fillStyle = '#fff'; ctx.fill();
-
-    ctx.fillStyle = COLORS.purple;
-    ctx.font = '700 12px Manrope, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.beginPath(); ctx.arc(cx, cy, inner, 0, Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.fillStyle = COLORS.purple; ctx.font = '700 12px Manrope, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(fmt(total).replace('₱','₱'), cx, cy - 7);
-    ctx.font = '500 9px Manrope, sans-serif';
-    ctx.fillStyle = 'rgba(107,33,168,0.5)';
-    ctx.fillText('Total', cx, cy + 8);
-    ctx.textBaseline = 'alphabetic';
-
-    // Legend
-    legend.innerHTML = '';
-    data.forEach((c, i) => {
-      const pct  = ((c.revenue / total)*100).toFixed(1);
-      const item = document.createElement('div');
-      item.className = 'legend-item';
-      item.innerHTML = `
-        <div class="legend-dot" style="background:${PIE_PALETTE[i]};border-radius:3px;"></div>
-        <div>
-          <span style="font-weight:600;color:var(--text);font-size:12px;">${c.category}</span>
-          <span style="color:var(--text-sub);margin-left:6px;">${fmt(c.revenue)} (${pct}%)</span>
-        </div>`;
-      legend.appendChild(item);
-    });
+    ctx.font = '500 9px Manrope, sans-serif'; ctx.fillStyle = 'rgba(107,33,168,0.5)'; ctx.fillText('Total', cx, cy + 8);
+    if (legend) {
+      legend.innerHTML = data.map((c, i) => `
+        <div class="legend-item">
+          <div class="legend-dot" style="background:${PIE_PALETTE[i % PIE_PALETTE.length]};border-radius:3px;"></div>
+          <div><span style="font-weight:600;color:var(--text);font-size:12px;">${c.category}</span>
+          <span style="color:var(--text-sub);margin-left:6px;">${fmt(c.revenue)} (${((c.revenue/total)*100).toFixed(1)}%)</span></div>
+        </div>`).join('');
+    }
   }
 
-  const pieCanvas = document.getElementById('pieCanvas');
-  pieCanvas.addEventListener('mousemove', e => {
-    const rect  = pieCanvas.getBoundingClientRect();
-    const dx    = e.clientX - rect.left - rect.width/2;
-    const dy    = e.clientY - rect.top  - rect.height/2;
-    const dist  = Math.sqrt(dx*dx+dy*dy);
-    const inner = Math.min(rect.width,rect.height)/2 * 0.52 - 6;
-    const outer = Math.min(rect.width,rect.height)/2 - 12;
-    if (dist < inner || dist > outer) { hideTip(); return; }
-    let ang = Math.atan2(dy, dx);
-    if (ang < -Math.PI/2) ang += Math.PI*2;
-    const base = -Math.PI/2;
-    const adjAng = ang < base ? ang + Math.PI*2 : ang;
-    const hit = pieHit.find(s => {
-      const sa = s.startAngle < base ? s.startAngle + Math.PI*2 : s.startAngle;
-      const ea = s.endAngle   < base ? s.endAngle   + Math.PI*2 : s.endAngle;
-      return adjAng >= sa && adjAng <= ea;
-    });
-    if (hit) showTip(e, `<b>${hit.name}</b><br>${fmt(hit.rev)}`);
-    else hideTip();
-  });
-  pieCanvas.addEventListener('mouseleave', hideTip);
-
-  /* ═══════════════════════════════════════════════════
-     KPI UPDATE
-  ═══════════════════════════════════════════════════ */
+  /* ── KPI and Data ── */
   function updateKPIs(kpi) {
     document.getElementById('kpiRevenue').textContent = fmt(kpi.revenue);
     document.getElementById('kpiProfit').textContent  = fmt(kpi.profit);
     document.getElementById('kpiTx').textContent      = kpi.transactions;
     document.getElementById('kpiAov').textContent     = fmt(kpi.avg_order);
     document.getElementById('kpiLow').textContent     = kpi.low_stock;
-
-    const revPct = kpi.prev_revenue > 0
-      ? (((kpi.revenue - kpi.prev_revenue) / kpi.prev_revenue) * 100).toFixed(1)
-      : null;
-    const profPct = kpi.prev_profit > 0
-      ? (((kpi.profit - kpi.prev_profit) / kpi.prev_profit) * 100).toFixed(1)
-      : null;
-
-    const revBadge  = document.getElementById('kpiRevBadge');
-    const profBadge = document.getElementById('kpiProfitBadge');
-
-    if (revPct !== null) {
-      const up = parseFloat(revPct) >= 0;
-      revBadge.textContent = (up ? '↑ ' : '↓ ') + Math.abs(revPct) + '% vs prev period';
-      revBadge.className   = 'kpi-badge ' + (up ? 'up' : 'down');
-    } else {
-      revBadge.textContent = 'No previous data';
-      revBadge.className   = 'kpi-badge';
-    }
-
-    if (profPct !== null) {
-      const up = parseFloat(profPct) >= 0;
-      profBadge.textContent = (up ? '↑ ' : '↓ ') + Math.abs(profPct) + '% vs prev period';
-      profBadge.className   = 'kpi-badge ' + (up ? 'up' : 'down');
-    } else {
-      profBadge.textContent = 'No previous data';
-      profBadge.className   = 'kpi-badge';
-    }
-  }
-
-  /* ═══════════════════════════════════════════════════
-     DATA FETCHING
-  ═══════════════════════════════════════════════════ */
-  function updateSubtitle(range) {
-    const subtitleEl = document.getElementById('lineSubtitle');
-    const map = {
-      '7d':  'Daily revenue — last 7 days',
-      '30d': 'Daily revenue — last 30 days',
-      '3m':  'Weekly revenue — last 3 months',
-      '6m':  'Weekly revenue — last 6 months',
-      '1y':  'Monthly revenue — last 12 months',
-      'all': 'Monthly revenue — all time',
+    const revPct = kpi.prev_revenue > 0 ? (((kpi.revenue - kpi.prev_revenue) / kpi.prev_revenue) * 100).toFixed(1) : null;
+    const profPct = kpi.prev_profit > 0 ? (((kpi.profit - kpi.prev_profit) / kpi.prev_profit) * 100).toFixed(1) : null;
+    const updateBadge = (id, pct) => {
+      const el = document.getElementById(id); if (!el) return;
+      if (pct !== null) {
+        const up = parseFloat(pct) >= 0; el.textContent = (up ? '↑ ' : '↓ ') + Math.abs(pct) + '% vs prev period';
+        el.className = 'kpi-badge ' + (up ? 'up' : 'down');
+      } else { el.textContent = 'No previous data'; el.className = 'kpi-badge'; }
     };
-    subtitleEl.textContent = map[range] || 'Revenue trend';
+    updateBadge('kpiRevBadge', revPct); updateBadge('kpiProfitBadge', profPct);
   }
 
   async function fetchAll(range) {
-    updateSubtitle(range);
-
+    const map = { '7d': 'Daily revenue — last 7 days', '30d': 'Daily revenue — last 30 days', '3m': 'Weekly revenue — last 3 months', '6m': 'Weekly revenue — last 6 months', '1y': 'Monthly revenue — last 12 months', 'all': 'Monthly revenue — all time' };
+    const sub = document.getElementById('lineSubtitle'); if (sub) sub.textContent = map[range] || 'Revenue trend';
     try {
-      const [kpiRes, salesRes, topRes, stockRes, catRes, profitRes] = await Promise.all([
-        fetch(`/api/reports/kpi?range=${range}`),
-        fetch(`/api/reports/sales-over-time?range=${range}`),
-        fetch(`/api/reports/top-products?range=${range}`),
-        fetch('/api/reports/stock-levels'),
-        fetch(`/api/reports/sales-by-category?range=${range}`),
-        fetch(`/api/reports/profit-analysis?range=${range}`),
-      ]);
-
       const [kpi, sales, top, stock, categories, profit] = await Promise.all([
-        kpiRes.json(), salesRes.json(), topRes.json(),
-        stockRes.json(), catRes.json(), profitRes.json(),
+        fetch(`/api/reports/kpi?range=${range}`).then(r => r.json()),
+        fetch(`/api/reports/sales-over-time?range=${range}`).then(r => r.json()),
+        fetch(`/api/reports/top-products?range=${range}`).then(r => r.json()),
+        fetch('/api/reports/stock-levels').then(r => r.json()),
+        fetch(`/api/reports/sales-by-category?range=${range}`).then(r => r.json()),
+        fetch(`/api/reports/profit-analysis?range=${range}`).then(r => r.json())
       ]);
-
-      updateKPIs(kpi);
-      drawLine(sales);
-      drawTopBar(top);
-      drawStock(stock);
-      drawPie(categories);
-      drawProfit(profit);
-
-    } catch (e) {
-      console.error('Failed to load report data:', e);
-    }
+      updateKPIs(kpi); drawLine(sales); drawTopBar(top); drawStock(stock); drawPie(categories); drawProfit(profit);
+    } catch (e) { console.error('Failed to load report data:', e); }
   }
 
-  /* ═══════════════════════════════════════════════════
-     RANGE TABS
-  ═══════════════════════════════════════════════════ */
-  document.querySelectorAll('.range-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.range-tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentRange = btn.dataset.range;
-      lineHitData  = []; // reset hit targets for line chart
-      fetchAll(currentRange);
-    });
-  });
+  /* ── ADMIN / CLI ── */
+  function openCLI() { document.getElementById('cliOverlay').classList.add('open'); document.getElementById('cliInput').focus(); }
+  function closeCLI() { document.getElementById('cliOverlay').classList.remove('open'); }
+  async function runCommand() {
+    const input = document.getElementById('cliInput');
+    const output = document.getElementById('cliOutput');
+    const command = input.value.trim();
+    if (!command) return;
+    output.textContent += `$ ${command}\n`;
+    input.value = '';
+    try {
+      const res = await fetch('/api/cli', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command }) });
+      const data = await res.json(); output.textContent += (data.output || data.error || 'No output.') + '\n\n';
+    } catch { output.textContent += 'Error: Could not reach server.\n\n'; }
+    output.scrollTop = output.scrollHeight;
+  }
 
-  /* ═══════════════════════════════════════════════════
-     RESIZE
-  ═══════════════════════════════════════════════════ */
-  window.addEventListener('resize', () => {
-    lineHitData = [];
+  /* ── Initialization ── */
+  document.addEventListener('DOMContentLoaded', () => {
+    // Range Tabs
+    document.querySelectorAll('.range-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.range-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentRange = btn.dataset.range;
+        lineHitData = [];
+        fetchAll(currentRange);
+      });
+    });
+
+    // Chart Event Listeners
+    const lineCanvas = document.getElementById('lineCanvas');
+    lineCanvas?.addEventListener('mousemove', e => {
+      if (!lineHitData.length) return;
+      const rect = lineCanvas.getBoundingClientRect(), mx = e.clientX - rect.left;
+      let closestIdx = -1, dist = Infinity;
+      lineHitData.forEach((p, i) => { const d = Math.abs(p.x - mx); if (d < dist) { dist = d; closestIdx = i; } });
+      if (closestIdx >= 0 && dist < 40) {
+        showTip(e, `<b>${lineHitData[closestIdx].label}</b><br>${fmt(lineHitData[closestIdx].revenue)}`);
+        _renderLine(lineCtx, lineW, lineH, lineData, closestIdx);
+      } else { hideTip(); _renderLine(lineCtx, lineW, lineH, lineData, null); }
+    });
+    lineCanvas?.addEventListener('mouseleave', () => { hideTip(); if (lineData.length) _renderLine(lineCtx, lineW, lineH, lineData, null); });
+
+    const topBarCanvas = document.getElementById('topBarCanvas');
+    topBarCanvas?.addEventListener('mousemove', e => {
+      const rect = topBarCanvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const hit = topBarHit.find(b => mx>=b.x && mx<=b.x+b.barW && my>=b.y && my<=b.y+b.bh);
+      if (hit) showTip(e, `<b>${hit.name}</b><br>${hit.units_sold} units sold<br>${fmt(hit.revenue)} revenue`); else hideTip();
+    });
+
+    const stockCanvas = document.getElementById('stockCanvas');
+    stockCanvas?.addEventListener('mousemove', e => {
+      const rect = stockCanvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const hit = stockHit.find(b => mx>=b.x && mx<=b.x+b.barW && my>=b.y && my<=b.y+b.bh);
+      if (hit) {
+        const status = hit.qty <= 0 ? '🔴 Out of stock' : hit.qty <= Math.ceil(hit.threshold * 0.3) ? '🔴 Critical' : hit.qty < hit.threshold ? '🟡 Low' : '🟢 Healthy';
+        showTip(e, `<b>${hit.name}</b><br>${hit.qty} units — ${status}<br>Threshold: ${hit.threshold}`);
+      } else hideTip();
+    });
+
+    const profitCanvas = document.getElementById('profitCanvas');
+    profitCanvas?.addEventListener('mousemove', e => {
+      const rect = profitCanvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const hit = profitHit.find(b => mx>=b.x && mx<=b.x+b.bw && my>=b.y && my<=b.y+b.barH);
+      if (hit) showTip(e, `<b>${hit.name}</b><br>Profit: ${fmt(hit.profit)}<br>Revenue: ${fmt(hit.revenue)} · Cost: ${fmt(hit.cost)}`); else hideTip();
+    });
+
+    const pieCanvas = document.getElementById('pieCanvas');
+    pieCanvas?.addEventListener('mousemove', e => {
+      const rect = pieCanvas.getBoundingClientRect(), dx = e.clientX - rect.left - rect.width/2, dy = e.clientY - rect.top - rect.height/2, dist = Math.sqrt(dx*dx+dy*dy);
+      const inner = Math.min(rect.width,rect.height)/2 * 0.52 - 6, outer = Math.min(rect.width,rect.height)/2 - 12;
+      if (dist < inner || dist > outer) { hideTip(); return; }
+      let ang = Math.atan2(dy, dx); if (ang < -Math.PI/2) ang += Math.PI*2;
+      const base = -Math.PI/2, adjAng = ang < base ? ang + Math.PI*2 : ang;
+      const hit = pieHit.find(s => {
+        const sa = s.startAngle < base ? s.startAngle + Math.PI*2 : s.startAngle;
+        const ea = s.endAngle < base ? s.endAngle + Math.PI*2 : s.endAngle;
+        return adjAng >= sa && adjAng <= ea;
+      });
+      if (hit) showTip(e, `<b>${hit.name}</b><br>${fmt(hit.rev)}`); else hideTip();
+    });
+
+    [lineCanvas, topBarCanvas, stockCanvas, profitCanvas, pieCanvas].forEach(c => c?.addEventListener('mouseleave', hideTip));
+
+    // Resize
+    window.addEventListener('resize', () => { lineHitData = []; fetchAll(currentRange); });
+
+    // CLI
+    document.getElementById('cliInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') runCommand(); });
+
     fetchAll(currentRange);
   });
-
-  async function handleLogout() {
-  await fetch('/api/logout', { method: 'POST' });
-  localStorage.removeItem('inbentary_username');
-  window.location.href = '/';
-}
-
-function openCLI() {
-  document.getElementById('cliOverlay').classList.add('open');
-  document.getElementById('cliInput').focus();
-}
-
-function closeCLI() {
-  document.getElementById('cliOverlay').classList.remove('open');
-}
-
-const cliInput = document.getElementById('cliInput');
-if (cliInput) {
-  cliInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') runCommand();
-  });
-}
-
-async function runCommand() {
-  const input = document.getElementById('cliInput');
-  const output = document.getElementById('cliOutput');
-  const command = input.value.trim();
-  if (!command) return;
-
-  output.textContent += `$ ${command}\n`;
-  input.value = '';
-
-  try {
-    const res = await fetch('/api/cli', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ command })
-    });
-    const data = await res.json();
-    output.textContent += (data.output || data.error || 'No output.') + '\n\n';
-  } catch {
-    output.textContent += 'Error: Could not reach server.\n\n';
-  }
-
-  output.scrollTop = output.scrollHeight;
-}
-
-  /* ── Init ── */
-  fetchAll(currentRange);
 </script>
+
 <div class="modal-overlay" id="cliOverlay">
   <div class="modal" style="width:600px;">
     <div class="modal-header">
       <div class="modal-title">Admin Terminal</div>
       <button class="modal-close" onclick="closeCLI()">✕</button>
     </div>
-    <div id="cliOutput" style="
-      padding:16px 20px;
-      background:#1a1a2e;
-      color:#e2e8f0;
-      font-size:13px;
-      height:320px;
-      overflow-y:auto;
-      white-space:pre-wrap;
-      font-family:monospace;
-    ">Welcome to inBENTAry Admin Terminal.
-Type 'help' for available commands.
-
-</div>
+    <div id="cliOutput" style="padding:16px 20px; background:#1a1a2e; color:#e2e8f0; font-size:13px; height:320px; overflow-y:auto; white-space:pre-wrap; font-family:monospace;">Welcome to inBENTAry Admin Terminal.
+Type '/help' for available commands.</div>
     <div style="display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--table-border);background:#1a1a2e;">
       <span style="color:#a855f7;font-family:monospace;font-size:13px;align-self:center;">$</span>
-      <input id="cliInput" type="text" placeholder="Enter command…" style="
-        flex:1;background:transparent;border:none;outline:none;
-        color:#e2e8f0;font-family:monospace;font-size:13px;
-      "/>
-      <button onclick="runCommand()" style="
-        padding:6px 14px;background:#6b21a8;color:#fff;
-        border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;
-      ">Run</button>
+      <input id="cliInput" type="text" placeholder="Enter command…" style="flex:1;background:transparent;border:none;outline:none; color:#e2e8f0;font-family:monospace;font-size:13px;"/>
+      <button onclick="runCommand()" style="padding:6px 14px;background:#6b21a8;color:#fff; border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">Run</button>
     </div>
   </div>
 </div>

@@ -437,8 +437,8 @@
   }
 
   function setupCategorySelect(selectId, newCatRowId, newCatInputId, newCatBtnId) {
-    const selectEl    = document.getElementById(selectId);
-    const newCatRow   = document.getElementById(newCatRowId);
+    const selectEl     = document.getElementById(selectId);
+    const newCatRow    = document.getElementById(newCatRowId);
     const newCatInput = document.getElementById(newCatInputId);
     const newCatBtn   = document.getElementById(newCatBtnId);
 
@@ -629,7 +629,7 @@
     const reorder = parseInt(document.getElementById(prefix + 'Reorder').value);
 
     if (!name)                       { document.getElementById(prefix+'Name').classList.add('error');      document.getElementById(prefix+'NameErr').classList.add('visible');     valid = false; }
-    if (!cat || cat==='__add_new__') { catSel.classList.add('error');                                       document.getElementById(prefix+'CategoryErr').classList.add('visible'); valid = false; }
+    if (!cat || cat==='__add_new__') { catSel.classList.add('error');                                                                        document.getElementById(prefix+'CategoryErr').classList.add('visible'); valid = false; }
     if (isNaN(cost)  || cost  < 0)  { document.getElementById(prefix+'Cost').classList.add('error');       document.getElementById(prefix+'CostErr').classList.add('visible');     valid = false; }
     if (isNaN(price) || price < 0)  { document.getElementById(prefix+'Price').classList.add('error');      document.getElementById(prefix+'PriceErr').classList.add('visible');    valid = false; }
     if (isNaN(stock) || stock < 0)  { document.getElementById(prefix+'Stock').classList.add('error');      document.getElementById(prefix+'StockErr').classList.add('visible');    valid = false; }
@@ -728,6 +728,53 @@
     }
   });
 
+  /* ── ADMIN / CLI ── */
+  async function handleLogout() {
+    await fetch('/api/logout', { method: 'POST' });
+    localStorage.removeItem('inbentary_username');
+    window.location.href = '/';
+  }
+
+  function openCLI() {
+    document.getElementById('cliOverlay').classList.add('open');
+    document.getElementById('cliInput').focus();
+  }
+
+  function closeCLI() {
+    document.getElementById('cliOverlay').classList.remove('open');
+  }
+
+  const cliInput = document.getElementById('cliInput');
+  if (cliInput) {
+    cliInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') runCommand();
+    });
+  }
+
+  async function runCommand() {
+    const input = document.getElementById('cliInput');
+    const output = document.getElementById('cliOutput');
+    const command = input.value.trim();
+    if (!command) return;
+
+    output.textContent += `$ ${command}\n`;
+    input.value = '';
+
+    try {
+      const res = await fetch('/api/cli', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command })
+      });
+      const data = await res.json();
+      output.textContent += (data.output || data.error || 'No output.') + '\n\n';
+    } catch {
+      output.textContent += 'Error: Could not reach server.\n\n';
+    }
+
+    output.scrollTop = output.scrollHeight;
+  }
+
   /* ── INIT ── */
   async function init() {
     await loadCategories();
@@ -736,55 +783,9 @@
     await loadProducts();
   }
 
-   async function handleLogout() {
-  await fetch('/api/logout', { method: 'POST' });
-  localStorage.removeItem('inbentary_username');
-  window.location.href = '/';
-}
-
-function openCLI() {
-  document.getElementById('cliOverlay').classList.add('open');
-  document.getElementById('cliInput').focus();
-}
-
-function closeCLI() {
-  document.getElementById('cliOverlay').classList.remove('open');
-}
-
-const cliInput = document.getElementById('cliInput');
-if (cliInput) {
-  cliInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') runCommand();
-  });
-}
-
-
-async function runCommand() {
-  const input = document.getElementById('cliInput');
-  const output = document.getElementById('cliOutput');
-  const command = input.value.trim();
-  if (!command) return;
-
-  output.textContent += `$ ${command}\n`;
-  input.value = '';
-
-  try {
-    const res = await fetch('/api/cli', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ command })
-    });
-    const data = await res.json();
-    output.textContent += (data.output || data.error || 'No output.') + '\n\n';
-  } catch {
-    output.textContent += 'Error: Could not reach server.\n\n';
-  }
-
-  output.scrollTop = output.scrollHeight;
-}
-
   init();
 </script>
+
 <div class="modal-overlay" id="cliOverlay">
   <div class="modal" style="width:600px;">
     <div class="modal-header">
@@ -801,8 +802,7 @@ async function runCommand() {
       white-space:pre-wrap;
       font-family:monospace;
     ">Welcome to inBENTAry Admin Terminal.
-Type 'help' for available commands.
-
+Type '/help' for available commands.
 </div>
     <div style="display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--table-border);background:#1a1a2e;">
       <span style="color:#a855f7;font-family:monospace;font-size:13px;align-self:center;">$</span>

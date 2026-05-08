@@ -1,11 +1,14 @@
 from flask import Blueprint, request, jsonify
 import mysql.connector
 import configparser
+import os
 
 audit_bp = Blueprint('audit', __name__)
 
 config = configparser.ConfigParser()
-config.read('config.ini')
+# Path safety to ensure config is read correctly
+config_path = os.path.join(os.path.dirname(__file__), '../config.ini')
+config.read(config_path)
 
 def get_db():
     return mysql.connector.connect(
@@ -16,36 +19,18 @@ def get_db():
         database=config['database']['database']
     )
 
-
 @audit_bp.route('/api/audit', methods=['GET'])
 def get_audit_logs():
-    """
-    Returns all audit logs, newest first, with the username joined.
-
-    Optional query params:
-      - q: search string (matches username, module_name, action_details)
-
-    Response:
-    [
-      {
-        "id":         1,
-        "user":       "Rio",
-        "module":     "User Authentication",
-        "action":     "User \"Rio\" logged in successfully.",
-        "timestamp":  "Wed, 29 Apr 2026 23:58:00 GMT"
-      },
-      ...
-    ]
-    """
     try:
-        db     = get_db()
+        db = get_db()
         cursor = db.cursor(dictionary=True)
 
+        # Using ALIASES (AS) to keep the JSON keys clean
         cursor.execute('''
             SELECT
-                a.audit_id       AS id,
-                u.username       AS user,
-                a.module_name    AS module,
+                a.audit_id      AS id,
+                u.username      AS user,
+                a.module_name   AS module,
                 a.action_details AS action,
                 a.timestamp
             FROM audit a
@@ -58,13 +43,15 @@ def get_audit_logs():
 
         result = []
         for row in rows:
-            ts     = row['timestamp']
+            ts = row['timestamp']
+            # Standardizing timestamp format
             ts_str = ts.strftime('%a, %d %b %Y %H:%M:%S GMT') if hasattr(ts, 'strftime') else str(ts)
+            
             result.append({
-                'id':        row['id'],
-                'user':      row['user'] or 'System',
-                'module':    row['module'] or '',
-                'action':    row['action'] or '',
+                'id':      row['id'],
+                'user':    row['user'] if row['user'] else 'SYSTEM',
+                'module':  row['module'] if row['module'] else 'General',
+                'action':  row['action'] if row['action'] else 'No details',
                 'timestamp': ts_str,
             })
 

@@ -99,55 +99,55 @@
   .empty-state { padding: 48px 24px; text-align: center; color: var(--text-sub); font-size: 13px; }
 
   .modal-overlay {
-  position: fixed; inset: 0;
-  background: rgba(29,10,58,0.45);
-  backdrop-filter: blur(4px);
-  z-index: 500;
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.22s ease;
-}
+    position: fixed; inset: 0;
+    background: rgba(29,10,58,0.45);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
 
-.modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
 
-.modal {
-  background: var(--card-bg);
-  border-radius: 18px;
-  box-shadow: 0 24px 64px rgba(45,16,80,0.22);
-  max-width: calc(100vw - 40px);
-  max-height: calc(100vh - 60px);
-  display: flex; flex-direction: column; overflow: hidden;
-  transform: translateY(20px) scale(0.97);
-  transition: transform 0.26s cubic-bezier(0.16,1,0.3,1);
-}
+  .modal {
+    background: var(--card-bg);
+    border-radius: 18px;
+    box-shadow: 0 24px 64px rgba(45,16,80,0.22);
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 60px);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.26s cubic-bezier(0.16,1,0.3,1);
+  }
 
-.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
 
-.modal-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 18px 22px 14px;
-  border-bottom: 1px solid var(--table-border);
-  flex-shrink: 0;
-}
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--table-border);
+    flex-shrink: 0;
+  }
 
-.modal-title {
-  font-family: 'League Spartan', sans-serif;
-  font-size: 1rem; font-weight: 800; color: var(--text);
-  border: 1.5px solid rgba(107,33,168,0.2);
-  border-radius: 8px; padding: 5px 12px;
-  background: rgba(107,33,168,0.04);
-}
+  .modal-title {
+    font-family: 'League Spartan', sans-serif;
+    font-size: 1rem; font-weight: 800; color: var(--text);
+    border: 1.5px solid rgba(107,33,168,0.2);
+    border-radius: 8px; padding: 5px 12px;
+    background: rgba(107,33,168,0.04);
+  }
 
-.modal-close {
-  width: 32px; height: 32px; border-radius: 8px;
-  border: 1.5px solid rgba(107,33,168,0.15);
-  background: transparent; color: var(--text-sub);
-  font-size: 16px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: background 0.2s, color 0.2s;
-}
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1.5px solid rgba(107,33,168,0.15);
+    background: transparent; color: var(--text-sub);
+    font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, color 0.2s;
+  }
 
-.modal-close:hover { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); color: #dc2626; }
+  .modal-close:hover { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); color: #dc2626; }
 </style>
 </head>
 <body>
@@ -189,21 +189,19 @@
       </svg>Audit
     </a>
     <a class="nav-item" onclick="openCLI()" style="cursor:pointer;">
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
-  </svg>
-  Terminal
-</a>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+      </svg> Terminal
+    </a>
   </div>
   <div class="nav-bottom">
     <div class="nav-logout" onclick="handleLogout()">
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-  </svg>
-  Log out
-</div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+      </svg> Log out
     </div>
+  </div>
 </nav>
 
 <main class="main">
@@ -222,10 +220,10 @@
       <table>
         <thead>
           <tr>
-            <th data-col="id">Id <span class="sort-icon">↕</span></th>
-            <th data-col="user">User <span class="sort-icon">↕</span></th>
-            <th data-col="module">Module <span class="sort-icon">↕</span></th>
-            <th data-col="action">Action Details <span class="sort-icon">↕</span></th>
+            <th data-col="audit_id">Id <span class="sort-icon">↕</span></th>
+            <th data-col="user_id">User <span class="sort-icon">↕</span></th>
+            <th data-col="module_name">Module <span class="sort-icon">↕</span></th>
+            <th data-col="action_details">Action Details <span class="sort-icon">↕</span></th>
             <th data-col="timestamp">Timestamp <span class="sort-icon">↕</span></th>
           </tr>
         </thead>
@@ -240,25 +238,49 @@
   </div>
 </main>
 
+<div class="modal-overlay" id="cliOverlay">
+  <div class="modal" style="width:600px;">
+    <div class="modal-header">
+      <div class="modal-title">Admin Terminal</div>
+      <button class="modal-close" onclick="closeCLI()">✕</button>
+    </div>
+    <div id="cliOutput" style="
+      padding:16px 20px;
+      background:#1a1a2e;
+      color:#e2e8f0;
+      font-size:13px;
+      height:320px;
+      overflow-y:auto;
+      white-space:pre-wrap;
+      font-family:monospace;
+    ">Welcome to inBENTAry Admin Terminal.
+Type '/help' for available commands.</div>
+    <div style="display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--table-border);background:#1a1a2e;">
+      <span style="color:#a855f7;font-family:monospace;font-size:13px;align-self:center;">$</span>
+      <input id="cliInput" type="text" placeholder="Enter command…" style="
+        flex:1;background:transparent;border:none;outline:none;
+        color:#e2e8f0;font-family:monospace;font-size:13px;
+      "/>
+      <button onclick="runCommand()" style="
+        padding:6px 14px;background:#6b21a8;color:#fff;
+        border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;
+      ">Run</button>
+    </div>
+  </div>
+</div>
+
 <script>
   let auditLogs   = [];
   let currentPage = 1;
   const PER_PAGE  = 15;
-  let sortCol = 'id';
-  let sortDir = -1; // newest first
+  let sortCol = 'audit_id';
+  let sortDir = -1; 
 
-  const storedName = localStorage.getItem('inbentary_username');
-  if (storedName) {
-    const el = document.getElementById('username');
-    if (el) el.textContent = storedName;
-  }
-
-  /* ── Badge mapping ── */
+ 
   function getBadgeClass(module, action) {
     const m = (module || '').toLowerCase();
     const a = (action  || '').toLowerCase();
     if (m.includes('auth')) {
-      // Failed login gets its own red badge
       return a.includes('failed') ? 'badge-auth-fail' : 'badge-auth';
     }
     if (m.includes('product'))     return 'badge-product';
@@ -267,30 +289,28 @@
     return 'badge-product';
   }
 
-  /* ── Filtering + sorting ── */
+
   function getFiltered() {
     const q = document.getElementById('searchInput').value.toLowerCase();
     return auditLogs
       .filter(log =>
         !q ||
-        String(log.id).includes(q)            ||
-        log.user.toLowerCase().includes(q)    ||
-        log.module.toLowerCase().includes(q)  ||
-        log.action.toLowerCase().includes(q)  ||
+        String(log.audit_id).includes(q)            ||
+        String(log.user_id).toLowerCase().includes(q) ||
+        log.module_name.toLowerCase().includes(q)   ||
+        log.action_details.toLowerCase().includes(q) ||
         log.timestamp.toLowerCase().includes(q)
       )
       .sort((a, b) => {
         let av = a[sortCol], bv = b[sortCol];
-        // Numeric sort for id
-        if (sortCol === 'id') return (av - bv) * sortDir;
-        // String sort for everything else
+        if (sortCol === 'audit_id') return (av - bv) * sortDir;
         av = String(av).toLowerCase();
         bv = String(bv).toLowerCase();
         return av < bv ? -sortDir : av > bv ? sortDir : 0;
       });
   }
 
-  /* ── Render ── */
+  
   function render() {
     const filtered   = getFiltered();
     const total      = filtered.length;
@@ -306,6 +326,7 @@
       empty.style.display = 'block';
     } else {
       empty.style.display = 'none';
+     
       tbody.innerHTML = slice.map(log => `
         <tr>
           <td>${log.id}</td>
@@ -316,7 +337,7 @@
         </tr>
       `).join('');
     }
-
+    
     const start = total === 0 ? 0 : (currentPage - 1) * PER_PAGE + 1;
     const end   = Math.min(currentPage * PER_PAGE, total);
     document.getElementById('pageInfo').textContent = `Showing ${start}–${end} of ${total} logs`;
@@ -350,7 +371,6 @@
     });
   }
 
-  /* ── Sort headers ── */
   document.querySelectorAll('thead th[data-col]').forEach(th => {
     th.addEventListener('click', () => {
       if (sortCol === th.dataset.col) sortDir *= -1;
@@ -362,7 +382,6 @@
 
   document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; render(); });
 
-  /* ── Load from API ── */
   async function loadAuditLogs() {
     try {
       const res  = await fetch('/api/audit');
@@ -377,85 +396,90 @@
     }
   }
 
- async function handleLogout() {
-  await fetch('/api/logout', { method: 'POST' });
-  localStorage.removeItem('inbentary_username');
-  window.location.href = '/';
-}
-
-function openCLI() {
-  document.getElementById('cliOverlay').classList.add('open');
-  document.getElementById('cliInput').focus();
-}
-
-function closeCLI() {
-  document.getElementById('cliOverlay').classList.remove('open');
-}
-
-const cliInput = document.getElementById('cliInput');
-if (cliInput) {
-  cliInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') runCommand();
-  });
-}
-
-async function runCommand() {
-  const input = document.getElementById('cliInput');
-  const output = document.getElementById('cliOutput');
-  const command = input.value.trim();
-  if (!command) return;
-
-  output.textContent += `$ ${command}\n`;
-  input.value = '';
-
-  try {
-    const res = await fetch('/api/cli', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ command })
-    });
-    const data = await res.json();
-    output.textContent += (data.output || data.error || 'No output.') + '\n\n';
-  } catch {
-    output.textContent += 'Error: Could not reach server.\n\n';
+  async function handleLogout() {
+    await fetch('/api/logout', { method: 'POST' });
+    localStorage.removeItem('inbentary_username');
+    window.location.href = '/';
   }
 
-  output.scrollTop = output.scrollHeight;
-}
+  function openCLI() {
+    document.getElementById('cliOverlay').classList.add('open');
+    document.getElementById('cliInput').focus();
+  }
+
+  function closeCLI() {
+    document.getElementById('cliOverlay').classList.remove('open');
+  }
+
+  const cliInput = document.getElementById('cliInput');
+  if (cliInput) {
+    cliInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') runCommand();
+    });
+  }
+  
+  let isProcessing = false;
+
+  async function runCommand() {
+    if (isProcessing) return; 
+
+    const inputField = document.getElementById('cliInput');
+    const output = document.getElementById('cliOutput');
+    const command = inputField.value.trim();
+
+    if (!command) return;
+
+    
+    if (command.toLowerCase().startsWith('delete')) {
+        if (!confirm("This will permanently delete the product and its logs. Continue?")) return;
+    }
+
+    isProcessing = true;
+    inputField.disabled = true;
+
+   
+    output.textContent += `$ ${command}\n`;
+    inputField.value = '';
+
+    try {
+        const res = await fetch('/api/cli', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ command })
+        });
+        
+        const data = await res.json();
+        const resultText = data.output || data.error || 'No output.';
+        
+        
+        output.textContent += resultText + '\n\n';
+
+        if (res.ok) {
+            
+            loadAuditLogs(); 
+
+            // Trigger download if the Java CLI successfully created a report file
+            if (resultText.includes("SUCCESS: Report saved to")) {
+                const parts = resultText.split("saved to ");
+                if (parts.length > 1) {
+                    const filename = parts[1].trim();
+                    // Redirects to the Flask download route
+                    window.location.href = `/api/download_report/${filename}`;
+                }
+            }
+        }
+    } catch (err) {
+        output.textContent += `System Error: ${err.message}\n\n`;
+    } finally {
+        // Reset the UI state
+        isProcessing = false;
+        inputField.disabled = false;
+        output.scrollTop = output.scrollHeight;
+        inputField.focus();
+    }
+  }
 
   loadAuditLogs();
 </script>
-<div class="modal-overlay" id="cliOverlay">
-  <div class="modal" style="width:600px;">
-    <div class="modal-header">
-      <div class="modal-title">Admin Terminal</div>
-      <button class="modal-close" onclick="closeCLI()">✕</button>
-    </div>
-    <div id="cliOutput" style="
-      padding:16px 20px;
-      background:#1a1a2e;
-      color:#e2e8f0;
-      font-size:13px;
-      height:320px;
-      overflow-y:auto;
-      white-space:pre-wrap;
-      font-family:monospace;
-    ">Welcome to inBENTAry Admin Terminal.
-Type 'help' for available commands.
-
-</div>
-    <div style="display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--table-border);background:#1a1a2e;">
-      <span style="color:#a855f7;font-family:monospace;font-size:13px;align-self:center;">$</span>
-      <input id="cliInput" type="text" placeholder="Enter command…" style="
-        flex:1;background:transparent;border:none;outline:none;
-        color:#e2e8f0;font-family:monospace;font-size:13px;
-      "/>
-      <button onclick="runCommand()" style="
-        padding:6px 14px;background:#6b21a8;color:#fff;
-        border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;
-      ">Run</button>
-    </div>
-  </div>
-</div>
 </body>
 </html>
