@@ -1,4 +1,4 @@
-from flask import Flask, render_template, send_from_directory
+from flask import Flask, render_template, send_from_directory, redirect, session
 from flask_cors import CORS
 import configparser
 import subprocess
@@ -10,8 +10,9 @@ app = Flask(__name__, template_folder='templates', static_folder='static')
 app.secret_key = config['app']['secret_key']
 CORS(app)
 
-from routes.auth import auth_bp
+from routes.auth import auth_bp, init_mail
 app.register_blueprint(auth_bp)
+init_mail(app)
 
 from routes.products import products_bp
 app.register_blueprint(products_bp)
@@ -47,6 +48,20 @@ def run_cli():
 @app.route('/')
 def index():
     return render_template('index.html')
+
+@app.route('/admindashboard.html')
+def admin_dashboard():
+    if 'user_id' not in session:
+        return redirect('/')
+    if session.get('role') != 'admin':
+        return redirect('/')
+    return render_template('admindashboard.html')
+
+@app.route('/userDashboard.html')
+def user_dashboard():
+    if 'user_id' not in session:
+        return redirect('/')
+    return render_template('userDashboard.html')
 
 @app.route('/<path:filename>')
 def serve_html(filename):

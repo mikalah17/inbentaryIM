@@ -1,12 +1,28 @@
 from flask import Blueprint, request, jsonify, session
+from flask_mail import Mail, Message
 import mysql.connector
 import bcrypt
 import configparser
+import random
+import string
+from datetime import datetime, timedelta
 
 auth_bp = Blueprint('auth', __name__)
 
 config = configparser.ConfigParser()
 config.read('config.ini')
+
+# ── Mail setup ──
+mail = Mail()
+
+def init_mail(app):
+    app.config['MAIL_SERVER']   = config['mail']['server']
+    app.config['MAIL_PORT']     = int(config['mail']['port'])
+    app.config['MAIL_USE_TLS']  = True
+    app.config['MAIL_USERNAME'] = config['mail']['username']
+    app.config['MAIL_PASSWORD'] = config['mail']['password']
+    app.config['MAIL_DEFAULT_SENDER'] = config['mail']['username']
+    mail.init_app(app)
 
 def get_db():
     return mysql.connector.connect(
@@ -18,13 +34,28 @@ def get_db():
     )
 
 def log_audit(cursor, user_id, module_name, action_details):
-    """Helper — insert one audit row. cursor must already be open."""
     cursor.execute(
         'INSERT INTO audit (user_id, module_name, action_details) VALUES (%s, %s, %s)',
         (user_id, module_name, action_details)
     )
 
+def generate_code():
+    return ''.join(random.choices(string.digits, k=6))
 
+def send_verification_email(to_email, code):
+    msg = Message(
+        subject='Your inBENTAry verification code',
+        recipients=[to_email]
+    )
+    msg.body = (
+        f'Your inBENTAry verification code is: {code}\n\n'
+        f'It expires in 10 minutes.\n\n'
+        f'If you did not create an account, ignore this email.'
+    )
+    mail.send(msg)
+
+
+# ── Register ──
 @auth_bp.route('/api/register', methods=['POST'])
 def register():
     data      = request.get_json()
@@ -35,7 +66,6 @@ def register():
 
     if not full_name or not email or not username or not password:
         return jsonify({'message': 'All fields are required.'}), 400
-
     if len(password) < 8:
         return jsonify({'message': 'Password must be at least 8 characters.'}), 400
 
@@ -45,39 +75,46 @@ def register():
         db     = get_db()
         cursor = db.cursor()
 
-        # Check username taken
         cursor.execute('SELECT user_id FROM users WHERE username = %s', (username,))
         if cursor.fetchone():
             return jsonify({'message': 'Username is already taken.'}), 409
 
-        # Check email taken
         cursor.execute('SELECT user_id FROM users WHERE email = %s', (email,))
         if cursor.fetchone():
             return jsonify({'message': 'An account with that email already exists.'}), 409
 
         cursor.execute(
             'INSERT INTO users (username, email, password, role, full_name) VALUES (%s, %s, %s, %s, %s)',
-            (username, email, hashed.decode('utf-8'), 'user', full_name)  # changed 'staff' to 'user'
+            (username, email, hashed.decode('utf-8'), 'user', full_name)
         )
         db.commit()
 
         cursor.execute('SELECT user_id, role FROM users WHERE username = %s', (username,))
         user = cursor.fetchone()
         new_user_id = user[0]
+        role = user[1]
 
-        session['user_id']  = new_user_id
-        session['username'] = username
-        session['role']     = user[1]
-
-        # Audit: account created
-        log_audit(cursor, new_user_id, 'User Authentication',
-                  f'New account created — username: "{username}", full name: "{full_name}", role: user.')  # updated log
+        # ── Generate and store verification code ──
+        code    = generate_code()
+        expires = datetime.utcnow() + timedelta(minutes=10)
+        cursor.execute(
+            '''INSERT INTO email_verifications (user_id, email, code, expires_at)
+               VALUES (%s, %s, %s, %s)
+               ON DUPLICATE KEY UPDATE code = %s, expires_at = %s''',
+            (new_user_id, email, code, expires, code, expires)
+        )
         db.commit()
 
+        # ── Send the email ──
+        send_verification_email(email, code)
+
+        log_audit(cursor, new_user_id, 'User Authentication',
+                  f'New account created — username: "{username}", full name: "{full_name}", role: user.')
+        db.commit()
         cursor.close()
         db.close()
 
-        return jsonify({'message': 'Account created.', 'username': username, 'role': user[1]}), 201  # added role
+        return jsonify({'message': 'Account created.', 'username': username, 'role': role}), 201
 
     except Exception as e:
         import traceback
@@ -85,6 +122,90 @@ def register():
         return jsonify({'message': str(e)}), 500
 
 
+# ── Verify email ──
+@auth_bp.route('/api/verify-email', methods=['POST'])
+def verify_email():
+    data  = request.get_json()
+    email = data.get('email', '').strip().lower()
+    code  = data.get('code', '').strip()
+
+    try:
+        db     = get_db()
+        cursor = db.cursor()
+
+        cursor.execute(
+            'SELECT code, expires_at FROM email_verifications WHERE email = %s',
+            (email,)
+        )
+        row = cursor.fetchone()
+
+        if not row:
+            return jsonify({'message': 'No verification code found for this email.'}), 400
+        if row[0] != code:
+            return jsonify({'message': 'Incorrect code. Please try again.'}), 400
+        if row[1] < datetime.utcnow():
+            return jsonify({'message': 'Code has expired. Please request a new one.'}), 400
+
+        # Mark verified
+        cursor.execute('UPDATE users SET is_verified = 1 WHERE email = %s', (email,))
+        cursor.execute('DELETE FROM email_verifications WHERE email = %s', (email,))
+        db.commit()
+
+        cursor.execute('SELECT user_id, username, role FROM users WHERE email = %s', (email,))
+        user = cursor.fetchone()
+
+        session['user_id']  = user[0]
+        session['username'] = user[1]
+        session['role']     = user[2]
+
+        cursor.close()
+        db.close()
+
+        return jsonify({'message': 'Email verified.', 'role': user[2]}), 200
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({'message': str(e)}), 500
+
+
+# ── Resend verification ──
+@auth_bp.route('/api/resend-verification', methods=['POST'])
+def resend_verification():
+    data  = request.get_json()
+    email = data.get('email', '').strip().lower()
+
+    try:
+        db     = get_db()
+        cursor = db.cursor()
+
+        cursor.execute('SELECT user_id FROM users WHERE email = %s', (email,))
+        user = cursor.fetchone()
+        if not user:
+            return jsonify({'message': 'Email not found.'}), 404
+
+        code    = generate_code()
+        expires = datetime.utcnow() + timedelta(minutes=10)
+        cursor.execute(
+            '''INSERT INTO email_verifications (user_id, email, code, expires_at)
+               VALUES (%s, %s, %s, %s)
+               ON DUPLICATE KEY UPDATE code = %s, expires_at = %s''',
+            (user[0], email, code, expires, code, expires)
+        )
+        db.commit()
+        cursor.close()
+        db.close()
+
+        send_verification_email(email, code)
+        return jsonify({'message': 'Code resent.'}), 200
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({'message': str(e)}), 500
+
+
+# ── Login ──
 @auth_bp.route('/api/login', methods=['POST'])
 def login():
     data       = request.get_json()
@@ -98,9 +219,8 @@ def login():
         db     = get_db()
         cursor = db.cursor()
 
-        # Accept either email or username
         cursor.execute(
-            'SELECT user_id, password, role, username FROM users WHERE email = %s OR username = %s',
+            'SELECT user_id, password, role, username, is_verified FROM users WHERE email = %s OR username = %s',
             (identifier, identifier)
         )
         user = cursor.fetchone()
@@ -114,19 +234,20 @@ def login():
             db.close()
             return jsonify({'message': 'Invalid credentials.'}), 401
 
+        if not user[4]:  # is_verified check
+            return jsonify({'message': 'Please verify your email before logging in.'}), 403
+
         session['user_id']  = user[0]
         session['username'] = user[3]
         session['role']     = user[2]
 
-        # Audit: successful login
         log_audit(cursor, user[0], 'User Authentication',
                   f'User "{user[3]}" logged in successfully.')
         db.commit()
-
         cursor.close()
         db.close()
 
-        return jsonify({'message': 'Logged in.', 'username': user[3], 'role': user[2]}), 200  # added role
+        return jsonify({'message': 'Logged in.', 'username': user[3], 'role': user[2]}), 200
 
     except Exception as e:
         import traceback
@@ -134,6 +255,7 @@ def login():
         return jsonify({'message': str(e)}), 500
 
 
+# ── Logout ──
 @auth_bp.route('/api/logout', methods=['POST'])
 def logout():
     user_id  = session.get('user_id')
