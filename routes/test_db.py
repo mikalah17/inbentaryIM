@@ -1,17 +1,16 @@
-import mysql.connector
+import oracledb
 import configparser
 
 config = configparser.ConfigParser()
 config.read('config.ini')
 
 try:
-    db = mysql.connector.connect(
-        host=config['database']['host'],
+    db = oracledb.connect(
         user=config['database']['user'],
         password=config['database']['password'],
-        database=config['database']['database']
+        dsn=f"{config['database']['host']}:{config['database']['port']}/{config['database']['service_name']}"
     )
-    print("✅ Success! Python can talk to the database.")
+    print("✅ Success! Python can talk to the Oracle database.")
     db.close()
 except Exception as e:
     print(f"❌ Connection failed: {e}")

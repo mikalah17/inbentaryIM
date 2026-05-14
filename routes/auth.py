@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify, session
 from flask_mail import Mail, Message
-import mysql.connector
+import oracledb
 import bcrypt
 import configparser
 import random
@@ -16,26 +16,26 @@ config.read('config.ini')
 mail = Mail()
 
 def init_mail(app):
-    app.config['MAIL_SERVER']   = config['mail']['server']
-    app.config['MAIL_PORT']     = int(config['mail']['port'])
-    app.config['MAIL_USE_TLS']  = True
-    app.config['MAIL_USERNAME'] = config['mail']['username']
-    app.config['MAIL_PASSWORD'] = config['mail']['password']
+    app.config['MAIL_SERVER']         = config['mail']['server']
+    app.config['MAIL_PORT']           = int(config['mail']['port'])
+    app.config['MAIL_USE_TLS']        = True
+    app.config['MAIL_USERNAME']       = config['mail']['username']
+    app.config['MAIL_PASSWORD']       = config['mail']['password']
     app.config['MAIL_DEFAULT_SENDER'] = config['mail']['username']
     mail.init_app(app)
 
 def get_db():
-    return mysql.connector.connect(
-        host=config['database']['host'],
-        port=int(config['database']['port']),
+    return oracledb.connect(
         user=config['database']['user'],
         password=config['database']['password'],
-        database=config['database']['database']
+        dsn=f"{config['database']['host']}:{config['database']['port']}/{config['database']['service_name']}"
     )
 
 def log_audit(cursor, user_id, module_name, action_details):
+    # Oracle: table is audit_logs, timestamp_col uses SYSTIMESTAMP, no %s placeholders
     cursor.execute(
-        'INSERT INTO audit (user_id, module_name, action_details) VALUES (%s, %s, %s)',
+        '''INSERT INTO audit_logs (user_id, module_name, action_details, timestamp_col)
+           VALUES (:1, :2, :3, SYSTIMESTAMP)''',
         (user_id, module_name, action_details)
     )
 
@@ -75,37 +75,44 @@ def register():
         db     = get_db()
         cursor = db.cursor()
 
-        cursor.execute('SELECT user_id FROM users WHERE username = %s', (username,))
+        cursor.execute('SELECT user_id FROM users WHERE username = :1', (username,))
         if cursor.fetchone():
             return jsonify({'message': 'Username is already taken.'}), 409
 
-        cursor.execute('SELECT user_id FROM users WHERE email = %s', (email,))
+        cursor.execute('SELECT user_id FROM users WHERE email = :1', (email,))
         if cursor.fetchone():
             return jsonify({'message': 'An account with that email already exists.'}), 409
 
         cursor.execute(
-            'INSERT INTO users (username, email, password, role, full_name) VALUES (%s, %s, %s, %s, %s)',
+            '''INSERT INTO users (username, email, password, role, full_name)
+               VALUES (:1, :2, :3, :4, :5)''',
             (username, email, hashed.decode('utf-8'), 'user', full_name)
         )
         db.commit()
 
-        cursor.execute('SELECT user_id, role FROM users WHERE username = %s', (username,))
+        cursor.execute('SELECT user_id, role FROM users WHERE username = :1', (username,))
         user = cursor.fetchone()
         new_user_id = user[0]
-        role = user[1]
+        role        = user[1]
 
         # ── Generate and store verification code ──
         code    = generate_code()
         expires = datetime.utcnow() + timedelta(minutes=10)
+
+        # Oracle has no ON DUPLICATE KEY UPDATE — use MERGE instead
         cursor.execute(
-            '''INSERT INTO email_verifications (user_id, email, code, expires_at)
-               VALUES (%s, %s, %s, %s)
-               ON DUPLICATE KEY UPDATE code = %s, expires_at = %s''',
-            (new_user_id, email, code, expires, code, expires)
+            '''MERGE INTO email_verifications ev
+               USING (SELECT :1 AS email FROM dual) src
+               ON (ev.email = src.email)
+               WHEN MATCHED THEN
+                   UPDATE SET code = :2, expires_at = :3
+               WHEN NOT MATCHED THEN
+                   INSERT (user_id, email, code, expires_at)
+                   VALUES (:4, :5, :6, :7)''',
+            (email, code, expires, new_user_id, email, code, expires)
         )
         db.commit()
 
-        # ── Send the email ──
         send_verification_email(email, code)
 
         log_audit(cursor, new_user_id, 'User Authentication',
@@ -134,24 +141,23 @@ def verify_email():
         cursor = db.cursor()
 
         cursor.execute(
-            'SELECT code, expires_at FROM email_verifications WHERE email = %s',
+            'SELECT code, expires_at FROM email_verifications WHERE email = :1',
             (email,)
         )
         row = cursor.fetchone()
 
         if not row:
             return jsonify({'message': 'No verification code found for this email.'}), 400
-        if row[0] != code:
+        if row[0].strip() != code:   # CHAR(6) in Oracle may have trailing spaces
             return jsonify({'message': 'Incorrect code. Please try again.'}), 400
         if row[1] < datetime.utcnow():
             return jsonify({'message': 'Code has expired. Please request a new one.'}), 400
 
-        # Mark verified
-        cursor.execute('UPDATE users SET is_verified = 1 WHERE email = %s', (email,))
-        cursor.execute('DELETE FROM email_verifications WHERE email = %s', (email,))
+        cursor.execute('UPDATE users SET is_verified = 1 WHERE email = :1', (email,))
+        cursor.execute('DELETE FROM email_verifications WHERE email = :1', (email,))
         db.commit()
 
-        cursor.execute('SELECT user_id, username, role FROM users WHERE email = %s', (email,))
+        cursor.execute('SELECT user_id, username, role FROM users WHERE email = :1', (email,))
         user = cursor.fetchone()
 
         session['user_id']  = user[0]
@@ -160,7 +166,6 @@ def verify_email():
 
         cursor.close()
         db.close()
-
         return jsonify({'message': 'Email verified.', 'role': user[2]}), 200
 
     except Exception as e:
@@ -179,18 +184,25 @@ def resend_verification():
         db     = get_db()
         cursor = db.cursor()
 
-        cursor.execute('SELECT user_id FROM users WHERE email = %s', (email,))
+        cursor.execute('SELECT user_id FROM users WHERE email = :1', (email,))
         user = cursor.fetchone()
         if not user:
             return jsonify({'message': 'Email not found.'}), 404
 
         code    = generate_code()
         expires = datetime.utcnow() + timedelta(minutes=10)
+
+        # Oracle MERGE instead of ON DUPLICATE KEY UPDATE
         cursor.execute(
-            '''INSERT INTO email_verifications (user_id, email, code, expires_at)
-               VALUES (%s, %s, %s, %s)
-               ON DUPLICATE KEY UPDATE code = %s, expires_at = %s''',
-            (user[0], email, code, expires, code, expires)
+            '''MERGE INTO email_verifications ev
+               USING (SELECT :1 AS email FROM dual) src
+               ON (ev.email = src.email)
+               WHEN MATCHED THEN
+                   UPDATE SET code = :2, expires_at = :3
+               WHEN NOT MATCHED THEN
+                   INSERT (user_id, email, code, expires_at)
+                   VALUES (:4, :5, :6, :7)''',
+            (email, code, expires, user[0], email, code, expires)
         )
         db.commit()
         cursor.close()
@@ -220,7 +232,9 @@ def login():
         cursor = db.cursor()
 
         cursor.execute(
-            'SELECT user_id, password, role, username, is_verified FROM users WHERE email = %s OR username = %s',
+            '''SELECT user_id, password, role, username, is_verified
+               FROM users
+               WHERE email = :1 OR username = :2''',
             (identifier, identifier)
         )
         user = cursor.fetchone()
